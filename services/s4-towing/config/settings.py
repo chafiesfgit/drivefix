@@ -107,6 +107,11 @@ REST_FRAMEWORK = {
 JWT_SECRET = env("JWT_SECRET", "drivefix-demo-secret-change-me")
 SERVICE_KEY = env("SERVICE_KEY", "drivefix-internal-key")
 
+# ---- Asynchronous events (RabbitMQ) ---------------------------------------
+# Empty = S4 publishes nothing and stays fully standalone (the original behaviour).
+SERVICE_NAME = "s4-towing"
+RABBITMQ_URL = env("RABBITMQ_URL", "").strip()
+
 # ---- S4 business rules ----------------------------------------------------
 OFFER_TIMEOUT_SECONDS = env_int("OFFER_TIMEOUT_SECONDS", 30)
 MAX_OFFERS = env_int("MAX_OFFERS", 3)

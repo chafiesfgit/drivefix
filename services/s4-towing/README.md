@@ -144,3 +144,10 @@ Problems found and fixed during verification, kept here for the next teammate:
 - No PostgreSQL/PostGIS server, Redis, Celery, Docker, WebSocket, SMS or email vendor — none is needed for this contract and the user asked for Django's built-in SQLite.
 - The original brief's port/prefix/role/status/infrastructure choices were **not** carried over; see section 1.
 - No push or PR (not requested); only the local commit on branch `towing`.
+
+## Events (optional, RabbitMQ)
+
+When `RABBITMQ_URL` is set, S4 publishes `tow.assigned`, `tow.arrived`, `tow.completed` and `tow.no_driver` on the exchange
+`drivefix.events` (payload in [`contract/EVENTS.md`](../../contract/EVENTS.md)); S6 turns them into notifications for the requesting driver.
+S4 never calls S6 directly: it only states what happened, and with the broker off it publishes nothing.
+Code: `common/events.py` (publisher), `towing/services.py` (`announce`), tests in `towing/tests/test_events.py`.

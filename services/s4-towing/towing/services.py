@@ -1,4 +1,4 @@
-"""All S4 business rules. Views stay thin; no call to any other service."""
+"""All S4 business rules. Views stay thin; no direct call to any other service (events only, see announce())."""
 import logging
 import math
 import secrets
@@ -9,6 +9,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.utils import timezone
 
+from common import events
 from common.errors import conflict, forbidden, not_found
 
 from .models import (AuditLog, TowConfig, TowDriver, TowOffer, TowRequest,
@@ -58,6 +59,21 @@ def new_tracking_code():
 def audit(actor_id, action, entity, entity_id, detail=None):
     AuditLog.objects.create(actor_id=actor_id, action=action, entity=entity,
                             entity_id=str(entity_id), detail=detail or {})
+
+
+def announce(tow, event_type):
+    """Publish a tow.* fact on RabbitMQ (S6 turns it into a notification for the requesting driver).
+
+    Best effort and silent when RABBITMQ_URL is empty. S4 never calls S6 directly: it only states what happened.
+    """
+    events.publish_async(event_type, {
+        "towId": str(tow.id),
+        "driverId": str(tow.driver_id) if tow.driver_id else None,  # None for a guest request: nobody to notify
+        "towDriverId": str(tow.assigned_tow_driver_id) if tow.assigned_tow_driver_id else None,
+        "trackingCode": tow.tracking_code,
+        "status": tow.status,
+        "etaMinutes": tow.eta_minutes,
+    })
 
 
 def get_tow_or_404(tow_id):
@@ -266,6 +282,7 @@ def _mark_no_driver(tow):
     tow.status = TowRequest.Status.NO_DRIVER
     tow.save(update_fields=["status"])
     audit(tow.driver_id, "TOW_NO_DRIVER", "tow_request", tow.id)
+    announce(tow, "tow.no_driver")
 
 
 def expire_stale_offers():
@@ -347,7 +364,9 @@ def accept_offer(offer, user):
         TowOffer.objects.filter(pk=offer.pk, status=TowOffer.Status.OFFERED).update(
             status=TowOffer.Status.EXPIRED, responded_at=now)
         raise conflict("OFFER_EXPIRED", "This offer has expired or was already taken")
-    return TowRequest.objects.get(pk=offer.request_id)
+    tow = TowRequest.objects.get(pk=offer.request_id)
+    announce(tow, "tow.assigned")
+    return tow
 
 
 def decline_offer(offer, user):
@@ -427,6 +446,10 @@ def set_status(tow, new_status, user):
         tow.eta_minutes = 0
     tow.save(update_fields=["status", "arrived_at", "eta_minutes"])
     audit(user.id, "TOW_STATUS", "tow_request", tow.id, {"status": new_status})
+    if new_status == TowRequest.Status.ARRIVED:
+        announce(tow, "tow.arrived")
+    elif new_status == TowRequest.Status.COMPLETED:
+        announce(tow, "tow.completed")
     return tow
 
 
@@ -465,6 +488,7 @@ def assign_manual(tow, driver_id, user):
         tow.save(update_fields=["status", "assigned_tow_driver_id", "assigned_at", "eta_minutes"])
         audit(user.id, "TOW_ASSIGNED", "tow_request", tow.id,
               {"towDriverId": str(driver.user_id)})
+    announce(tow, "tow.assigned")
     return tow
 
 
