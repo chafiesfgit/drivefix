@@ -1,0 +1,20 @@
+# Traefik = the API gateway: the one door the frontend uses.
+# It does not know the services. It asks Consul, which services are alive and what their route tags say.
+entryPoints:
+  web:
+    address: ":80"          # published as http://localhost:8080
+
+providers:
+  consulCatalog:
+    endpoint:
+      address: "consul:8500"
+    exposedByDefault: false # only services tagged traefik.enable=true get a route
+    refreshInterval: 5s
+
+api:
+  dashboard: true
+  insecure: true            # dashboard on http://localhost:8081 (demo only, never expose in production)
+
+log:
+  level: INFO
+accessLog: {}
