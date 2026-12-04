@@ -1,5 +1,16 @@
 # DriveFix contract changelog
 
+## v1.2 (05/12/2026)
+
+All changes are **additive**. Nothing was renamed or removed, and every v1.1 call still works. HTTP remains the way to ask; events are a new way to announce. Read [`EVENTS.md`](EVENTS.md).
+
+| Area | Change | Who must act |
+| --- | --- | --- |
+| Events | New `contract/EVENTS.md`: RabbitMQ exchange `drivefix.events` (topic), the message envelope `{ eventId, type, occurredAt, source, data }` and the catalogue of event types for S1 to S5. S6 consumes them from queue `s6.notifications`. | Nobody has to: the broker is optional (`RABBITMQ_URL` empty = v1.1 behaviour). |
+| Config | New optional `RABBITMQ_URL` in `.env.example`. | Only if you want the broker. |
+| Gateway | Services may be reached through the gateway, Traefik, on `http://localhost:8080/sN/api/v1`. The prefix `/sN` is stripped before the request reaches the service. Direct ports 4001 to 4006 still work. | Frontend: see `infra/frontend-gateway.env.example`. |
+| Registry | Containers register themselves in Consul with a health check on `GET /health`. | Nobody, if you use `infra/docker-compose.yml`. |
+
 ## v1.1 (25/11/2026)
 
 All changes are **additive**: new optional fields and new endpoints. Nothing was renamed or removed, so a service built on v1.0 still works. Every OpenAPI file now says `version: 1.1.0`.
