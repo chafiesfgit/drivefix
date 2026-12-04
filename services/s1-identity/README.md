@@ -182,3 +182,11 @@ and a contract test that validates every response against `docs/s1-identity.yaml
 
 Done: all 13 contract endpoints + health, OTP, lockout, JWT, admin approval, audit log, seed, tests.
 Next (optional, after the defence demo): Redis for rate limit/cache, real SMS provider through S6, Dockerfile, refresh tokens.
+
+## Events (optional, RabbitMQ)
+
+When `RABBITMQ_URL` is set, S1 announces `account.approved` and `account.rejected` on the exchange `drivefix.events`
+(payload in [`contract/EVENTS.md`](../../contract/EVENTS.md)) instead of calling S6 over HTTP. If the broker is empty or
+the publish fails, the original HTTP call to S6 is used, so exactly one notification is sent.
+Sign-up and password-reset codes always use the direct call: a code never travels through a broker.
+Code: `common/events.py` (publisher), `accounts/notify.py` (where the choice is made), tests in `accounts/tests/test_events.py`.

@@ -128,6 +128,11 @@ S6_NOTIFY = env_bool("S6_NOTIFY", True)      # false = never call S6 (console on
 S6_TIMEOUT_SECONDS = 2
 S6_ASYNC = env_bool("S6_ASYNC", True)      # send to S6 in a background thread (tests set False)
 
+# ---- Asynchronous events (RabbitMQ) --------------------------------------
+# Empty = account events go to S6 over HTTP exactly as before. OTP codes always use HTTP (they must not wait for a broker).
+SERVICE_NAME = "s1-identity"
+RABBITMQ_URL = env("RABBITMQ_URL", "").strip()
+
 # ---- Business rules (cahier) -------------------------------------------
 OTP_LENGTH = 6
 OTP_TTL_SECONDS = 5 * 60

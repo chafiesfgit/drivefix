@@ -7,12 +7,18 @@ import urllib.request
 
 from django.conf import settings
 
+from common import events
+
 log = logging.getLogger("identity.notify")
 
 OTP_TYPES = ("OTP_SIGNUP", "OTP_RESET")
 
 # S1's internal message names -> the template types S6 knows (spec section 6).
 S6_TYPES = {"OTP_SIGNUP": "OTP_CODE", "OTP_RESET": "PASSWORD_RESET"}
+
+# Facts S1 announces on RabbitMQ when a broker is configured (see contract/EVENTS.md).
+# OTP and ACCOUNT_PENDING stay on HTTP: a code must reach the user even when the broker is down.
+EVENT_TYPES = {"ACCOUNT_APPROVED": "account.approved", "ACCOUNT_REJECTED": "account.rejected"}
 
 SMS_TEXT = {
     "OTP_SIGNUP": "DriveFix: your verification code is {code} (valid {minutes} min).",
@@ -61,6 +67,13 @@ def notify(user, type_, variables=None):
         if sms and ok:  # S6 unreachable: do not wait a second timeout for the SMS
             _post("/sms", sms)
         return ok
+
+    if type_ in EVENT_TYPES and events.enabled():
+        # Asynchronous path: publish the fact; if the broker is down, send() is the HTTP fallback.
+        data = {"userId": str(user.id), "language": user.language, **variables}
+        events.publish_async(EVENT_TYPES[type_], data, fallback=lambda: threading.Thread(
+            target=send, name="s6-notify", daemon=True).start())
+        return True
 
     if settings.S6_ASYNC:
         # Never make the user wait for S6 (spec: S6 being down must never block a flow).
