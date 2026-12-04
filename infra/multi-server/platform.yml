@@ -1,0 +1,39 @@
+# SERVER 1 - the platform: gateway, registry, broker, databases. Start it first.
+#   docker compose -f infra/multi-server/platform.yml --env-file infra/multi-server/.env up -d
+# Open on the network: 8080 (gateway), 8081 (Traefik dashboard), 8500 (Consul), 5672/15672 (RabbitMQ), 5432 (PostgreSQL).
+services:
+  consul:
+    image: hashicorp/consul:1.19
+    command: ["agent", "-dev", "-client=0.0.0.0", "-ui"]
+    ports: ["8500:8500"]
+    restart: unless-stopped
+
+  traefik:
+    image: traefik:v3.1
+    command: ["--configFile=/etc/traefik/traefik.yml"]
+    ports: ["8080:80", "8081:8080"]
+    volumes: ["../traefik/traefik.yml:/etc/traefik/traefik.yml:ro"]
+    depends_on: [consul]
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    environment:
+      RABBITMQ_DEFAULT_USER: drivefix
+      RABBITMQ_DEFAULT_PASS: drivefix
+    ports: ["5672:5672", "15672:15672"]
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: drivefix
+      POSTGRES_PASSWORD: drivefix
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../postgres/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql:ro
+    restart: unless-stopped
+
+volumes:
+  pgdata:

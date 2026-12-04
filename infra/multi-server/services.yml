@@ -1,0 +1,63 @@
+# SERVICES - the same file on every server. You choose which service(s) a server runs by naming them:
+#   docker compose -f infra/multi-server/services.yml --env-file infra/multi-server/.env up -d --build s3-mechanic
+# Needs the repository cloned on that server (the image is built from it) and the platform (platform.yml) already running.
+# Each service registers itself in Consul with HOST_IP, so Traefik finds it wherever it runs.
+x-env: &env
+  JWT_SECRET: ${JWT_SECRET}
+  SERVICE_KEY: ${SERVICE_KEY}
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
+  CORS_ORIGIN: ${CORS_ORIGIN}
+  DEBUG: "false"
+  RABBITMQ_URL: amqp://drivefix:drivefix@${PLATFORM_IP}:5672/%2F
+  CONSUL_HTTP_ADDR: http://${PLATFORM_IP}:8500
+  ADVERTISE_ADDRESS: ${HOST_IP}
+  SEED_ON_START: "true"
+  S1_URL: http://${S1_HOST}:4001/api/v1
+  S2_URL: http://${S2_HOST}:4002/api/v1
+  S3_URL: http://${S3_HOST}:4003/api/v1
+  S4_URL: http://${S4_HOST}:4004/api/v1
+  S5_URL: http://${S5_HOST}:4005/api/v1
+  S6_URL: http://${S6_HOST}:4006/api/v1
+
+services:
+  s1-identity:
+    build: { context: ../.., dockerfile: infra/docker/Dockerfile, args: { SERVICE: s1-identity } }
+    environment: { <<: *env, SERVICE_NAME: s1-identity, SERVICE_PORT: "4001", TRAEFIK_PREFIX: /s1, DATABASE_URL: "postgres://drivefix:drivefix@${PLATFORM_IP}:5432/identity_db" }
+    ports: ["4001:4001"]
+    restart: unless-stopped
+
+  s2-parts:
+    build: { context: ../.., dockerfile: infra/docker/Dockerfile, args: { SERVICE: s2-parts } }
+    environment: { <<: *env, SERVICE_NAME: s2-parts, SERVICE_PORT: "4002", TRAEFIK_PREFIX: /s2, DATABASE_URL: "postgres://drivefix:drivefix@${PLATFORM_IP}:5432/parts_db" }
+    ports: ["4002:4002"]
+    restart: unless-stopped
+
+  s3-mechanic:
+    build: { context: ../.., dockerfile: infra/docker/Dockerfile, args: { SERVICE: s3-mechanic } }
+    environment: { <<: *env, SERVICE_NAME: s3-mechanic, SERVICE_PORT: "4003", TRAEFIK_PREFIX: /s3, DATABASE_URL: "postgres://drivefix:drivefix@${PLATFORM_IP}:5432/mechanic_db" }
+    ports: ["4003:4003"]
+    restart: unless-stopped
+
+  s4-towing:
+    build: { context: ../.., dockerfile: infra/docker/Dockerfile, args: { SERVICE: s4-towing } }
+    environment: { <<: *env, SERVICE_NAME: s4-towing, SERVICE_PORT: "4004", TRAEFIK_PREFIX: /s4, SEED_ARGS: --reset, DATABASE_URL: "postgres://drivefix:drivefix@${PLATFORM_IP}:5432/towing_db" }
+    ports: ["4004:4004"]
+    restart: unless-stopped
+
+  s5-payment:
+    build: { context: ../.., dockerfile: infra/docker/Dockerfile, args: { SERVICE: s5-payment } }
+    environment: { <<: *env, SERVICE_NAME: s5-payment, SERVICE_PORT: "4005", TRAEFIK_PREFIX: /s5, DATABASE_URL: "postgres://drivefix:drivefix@${PLATFORM_IP}:5432/payment_db" }
+    ports: ["4005:4005"]
+    restart: unless-stopped
+
+  s6-notification:
+    build: { context: ../.., dockerfile: infra/docker/Dockerfile, args: { SERVICE: s6-notification } }
+    environment: { <<: *env, SERVICE_NAME: s6-notification, SERVICE_PORT: "4006", TRAEFIK_PREFIX: /s6, DATABASE_URL: "postgres://drivefix:drivefix@${PLATFORM_IP}:5432/notification_db" }
+    ports: ["4006:4006"]
+    restart: unless-stopped
+
+  # Event consumer of S6: run it on the same server as s6-notification.
+  s6-worker:
+    build: { context: ../.., dockerfile: infra/docker/Dockerfile, args: { SERVICE: s6-notification } }
+    environment: { <<: *env, SERVICE_NAME: s6-notification, SERVICE_PORT: "4006", ROLE: worker, SEED_ON_START: "false", DATABASE_URL: "postgres://drivefix:drivefix@${PLATFORM_IP}:5432/notification_db" }
+    restart: unless-stopped

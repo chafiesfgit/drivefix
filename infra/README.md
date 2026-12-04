@@ -59,6 +59,10 @@ cd services\s1-identity ; .\run.ps1                      # in another window
 
 A native service reads `RABBITMQ_URL` from its own `.env` (`amqp://drivefix:drivefix@localhost:5672/%2F`).
 
+## One service per server
+
+For the multi-server requirement see [`multi-server/README.md`](multi-server/README.md) (platform on one machine, each service on its own).
+
 ## What happens in a request
 
 1. The frontend calls `http://localhost:8080/s3/api/v1/bookings`.
