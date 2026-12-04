@@ -24,3 +24,10 @@ Health: http://localhost:4005/api/v1/health
 - Callback S5 -> S2/S4 (not in the contract): `POST {S2_URL|S4_URL}/internal/payments/callback`
   body `{ refType, refId, paymentId, status }`, header `X-Service-Key`.
 - S6 body used: `POST /notifications { userId, type: PAYMENT_PAID|PAYMENT_FAILED, variables: { amount } }`.
+
+## Events (optional, RabbitMQ)
+
+When `RABBITMQ_URL` is set, S5 publishes `payment.paid` and `payment.failed` on the exchange `drivefix.events`
+(payload in [`contract/EVENTS.md`](../../contract/EVENTS.md)). If the broker is empty or the publish fails, the original
+`POST /notifications` call to S6 is used, so the payer is told exactly once.
+Code: `common/events.py` (publisher), `common/notify.py` (`notify_user`), tests in `payments/test_events.py`.

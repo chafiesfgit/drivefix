@@ -6,6 +6,8 @@ import urllib.request
 
 from django.conf import settings
 
+from . import events
+
 log = logging.getLogger("s5")
 
 
@@ -31,16 +33,33 @@ def fire(url, payload):
 
 
 def notify_user(payment):
-    """S6 notification PAYMENT_PAID / PAYMENT_FAILED (variable: amount)."""
+    """Tell the payer: payment.paid / payment.failed on RabbitMQ, or S6 notification PAYMENT_PAID / PAYMENT_FAILED
+    over HTTP when there is no broker or it is down (variable: amount). Exactly one of the two paths runs."""
     kind = {"PAID": "PAYMENT_PAID", "FAILED": "PAYMENT_FAILED"}.get(payment.status)
     if not kind:
         return
-    if not settings.S6_NOTIFY:
-        log.info("S6_NOTIFY=false: would send %s to %s", kind, payment.payer_id)
+    if not settings.S6_NOTIFY and not events.enabled():
+        log.info("S6_NOTIFY=false and no broker: would send %s to %s", kind, payment.payer_id)
         return
-    fire(
-        f"{settings.S6_URL}/notifications",
-        {"userId": str(payment.payer_id), "type": kind, "variables": {"amount": payment.amount}},
+
+    def over_http():
+        if settings.S6_NOTIFY:
+            fire(
+                f"{settings.S6_URL}/notifications",
+                {"userId": str(payment.payer_id), "type": kind, "variables": {"amount": payment.amount}},
+            )
+
+    events.publish_async(
+        {"PAID": "payment.paid", "FAILED": "payment.failed"}[payment.status],
+        {
+            "paymentId": str(payment.id),
+            "payerId": str(payment.payer_id),
+            "refType": payment.ref_type,
+            "refId": str(payment.ref_id),
+            "amount": payment.amount,
+            "method": payment.method,
+        },
+        fallback=over_http,
     )
 
 

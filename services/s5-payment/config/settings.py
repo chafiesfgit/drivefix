@@ -71,6 +71,10 @@ FRONTEND_URL = os.getenv("FRONTEND_URL", CORS_ALLOWED_ORIGINS[0] if CORS_ALLOWED
 # --- Other services ---------------------------------------------------------
 S6_URL = os.getenv("S6_URL", "http://localhost:4006/api/v1").rstrip("/")
 S6_NOTIFY = env_bool("S6_NOTIFY", True)
+
+# --- Asynchronous events (RabbitMQ). Empty = S5 calls S6 over HTTP as before. ---
+SERVICE_NAME = "s5-payment"
+RABBITMQ_URL = os.getenv("RABBITMQ_URL", "").strip()
 S2_URL = os.getenv("S2_URL", "http://localhost:4002/api/v1").rstrip("/")
 S4_URL = os.getenv("S4_URL", "http://localhost:4004/api/v1").rstrip("/")
 
