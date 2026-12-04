@@ -5,12 +5,24 @@ and `.env`. Any language or framework is fine **as long as it follows the contra
 
 | Folder | Service | Port | Owner | Status |
 | --- | --- | --- | --- | --- |
-| `s1-identity/` | S1 Identity | 4001 | Chafie | Done |
-| `s2-parts/` | S2 Parts | 4002 | Person A | To do |
-| `s3-mechanic/` | S3 Mechanic | 4003 | Person B | To do |
-| `s4-towing/` | S4 Towing | 4004 | Person C | To do |
-| `s5-payment/` | S5 Payment | 4005 | Person D | To do |
-| `s6-notification/` | S6 Notification | 4006 | Person E | To do |
+| `s1-identity/` | S1 Identity | 4001 | Chafie | Done (61 tests) |
+| `s2-parts/` | S2 Parts | 4002 | Person A | Done (22 tests) |
+| `s3-mechanic/` | S3 Mechanic | 4003 | Person B | Done (27 tests) |
+| `s4-towing/` | S4 Towing | 4004 | Person C | Done (16 tests) |
+| `s5-payment/` | S5 Payment | 4005 | Person D | Done (24 tests) |
+| `s6-notification/` | S6 Notification | 4006 | Person E | Done (21 tests) |
+
+## How the services work together
+
+| Need | Mechanism | Where it is described |
+| --- | --- | --- |
+| Ask another service for data | HTTP, with a timeout, best effort | each service README, "How it talks to the other services" |
+| Announce that something happened | Event on RabbitMQ (`drivefix.events`), optional | [`../contract/EVENTS.md`](../contract/EVENTS.md) |
+| One entry point, routing, discovery | Traefik and Consul | [`../infra/README.md`](../infra/README.md) |
+| Why it is built this way | Course with DriveFix examples | [`../docs/microservices/`](../docs/microservices/README.md) |
+
+Run everything natively with `powershell -ExecutionPolicy Bypass -File .\services\start-all.ps1`,
+or in containers with `docker compose -f infra/docker-compose.yml up --build`.
 
 ## Adding your service
 

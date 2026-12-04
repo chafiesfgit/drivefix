@@ -11,9 +11,10 @@ mechanic, tow driver, dispatcher, admin) in Arabic (RTL), French and English.
 | Part | Status |
 | --- | --- |
 | Web frontend (`frontend/`) | Done. Uses the real S1, and mocks S2 to S6 in the browser until each one is ready |
-| S1 Identity (`services/s1-identity/`) | Done (56 tests) |
-| S2 to S6 (`services/`) | Being built by the team, from the contract |
-| API contract (`contract/`) | v1.1, the single source of truth |
+| Backend services S1 to S6 (`services/`) | Done: 171 tests, each checked against the contract |
+| Platform (`infra/`) | Gateway (Traefik), registry (Consul), broker (RabbitMQ), one PostgreSQL database per service, Docker Compose |
+| API contract (`contract/`) | v1.2 (HTTP in `openapi/`, events in `EVENTS.md`), the single source of truth |
+| Course (`docs/microservices/`) | Microservices explained from zero, with DriveFix examples |
 
 ---
 
@@ -30,6 +31,11 @@ mechanic, tow driver, dispatcher, admin) in Arabic (RTL), French and English.
         +-- issues the JWT; every other service checks it with the shared JWT_SECRET
 ```
 
+The browser can call each port directly (default) or one gateway (Traefik, `:8080`, routes `/s1` ... `/s6`).
+Services announce facts (a booking was confirmed, a payment succeeded) as events on RabbitMQ; S6 turns them into
+notifications. The broker is optional: with `RABBITMQ_URL` empty everything works over HTTP as before.
+Details: [`infra/README.md`](infra/README.md), [`contract/EVENTS.md`](contract/EVENTS.md).
+
 - Each service is independent: it has its own database, its own port and its own folder in `services/`.
 - All services follow **one contract** (`contract/openapi/*.yaml`): same URLs, JSON shapes, error format,
   roles and demo data. If your service follows the contract, the frontend works with it.
@@ -40,14 +46,22 @@ mechanic, tow driver, dispatcher, admin) in Arabic (RTL), French and English.
 
 ```
 .
-├── contract/              API contract v1.1: OpenAPI per service, shared seed data, .env.example, CHANGELOG
+├── contract/              API contract v1.2: OpenAPI per service, EVENTS.md, shared seed data, .env.example, CHANGELOG
 ├── frontend/              React + Vite + TypeScript web app (all six roles, ar/fr/en)
-├── services/              Backend microservices, one folder per service
-│   └── s1-identity/       S1 Identity: accounts, OTP, login (JWT), admin approvals (Django)
+├── services/              Backend microservices, one folder per service (Django)
+│   ├── s1-identity/       S1 Identity: accounts, OTP, login (JWT), admin approvals
+│   ├── s2-parts/          S2 Parts: catalogue, supplier offers, orders, reviews
+│   ├── s3-mechanic/       S3 Mechanic: garages, services, slots, bookings, reviews
+│   ├── s4-towing/         S4 Towing: tow requests, offers, tracking, dispatch
+│   ├── s5-payment/        S5 Payment: payments and refunds (sandbox)
+│   └── s6-notification/   S6 Notification: notifications, SMS log, templates, event consumer
+├── infra/                 Traefik gateway, Consul registry, RabbitMQ, PostgreSQL, Docker Compose
 ├── tools/
 │   ├── contract-check/    Tells you whether your service matches the contract (run it before a PR)
+│   ├── smoke/             End-to-end check of the running services (and of the gateway)
 │   └── ai-skills/         Optional: installs the Claude Code skills used to build the frontend
 ├── docs/
+│   ├── microservices/     Course: microservices from zero, applied to DriveFix (parts 0 to 14 + glossary)
 │   ├── INTEGRATION.md     How to connect your service to the frontend (start here, teammates)
 │   ├── specs/             Business rules: backend spec per service (.docx)
 │   └── ai-prompts/        The AI prompts that built parts of this repo, and which part each built
@@ -115,5 +129,10 @@ Building one of S2 to S6? Read [`services/README.md`](services/README.md), then 
 | [`tools/contract-check/README.md`](tools/contract-check/README.md) | Checking your service against the contract |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Git and GitHub, step by step, and the team rules |
 | [`frontend/README.md`](frontend/README.md) | Running the frontend, real vs mock services, scripts |
+| [`services/README.md`](services/README.md) | The six services, how they cooperate, how to run them all |
 | [`services/s1-identity/README.md`](services/s1-identity/README.md) | S1 Identity: setup, endpoints, PostgreSQL |
+| [`contract/EVENTS.md`](contract/EVENTS.md) | Events: exchange, message format, list of event types |
+| [`infra/README.md`](infra/README.md) | Gateway, registry, broker, databases, Docker Compose |
+| [`docs/microservices/README.md`](docs/microservices/README.md) | The microservices course and glossary |
+| [`tools/smoke/README.md`](tools/smoke/README.md) | End-to-end check of the running system |
 | [`docs/specs/backend-spec-per-service.docx`](docs/specs/backend-spec-per-service.docx) | Business rules and the "Done when" of each service |
