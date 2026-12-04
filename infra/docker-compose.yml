@@ -1,0 +1,146 @@
+# DriveFix microservices stack.
+#   docker compose -f infra/docker-compose.yml up --build
+# Gateway (what the frontend calls):  http://localhost:8080/s1/api/v1 ... /s6/api/v1
+# Traefik dashboard: http://localhost:8081   Consul UI: http://localhost:8500   RabbitMQ UI: http://localhost:15672
+
+x-service-env: &service-env
+  JWT_SECRET: ${JWT_SECRET:-drivefix-demo-secret-change-me}
+  SERVICE_KEY: ${SERVICE_KEY:-drivefix-internal-key}
+  CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+  RABBITMQ_URL: amqp://drivefix:drivefix@rabbitmq:5672/%2F
+  CONSUL_HTTP_ADDR: http://consul:8500
+  DEBUG: "false"
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-change-me-in-production}
+  # Services call each other by their own name on the Docker network (service-to-service, not through the gateway).
+  S1_URL: http://s1-identity:4001/api/v1
+  S2_URL: http://s2-parts:4002/api/v1
+  S3_URL: http://s3-mechanic:4003/api/v1
+  S4_URL: http://s4-towing:4004/api/v1
+  S5_URL: http://s5-payment:4005/api/v1
+  S6_URL: http://s6-notification:4006/api/v1
+  SEED_ON_START: "true"
+
+x-service-deps: &service-deps
+  postgres: { condition: service_healthy }
+  rabbitmq: { condition: service_healthy }
+  consul: { condition: service_started }
+
+services:
+  # ---------------------------------------------------------------- infrastructure
+  traefik:
+    image: traefik:v3.1
+    command: ["--configFile=/etc/traefik/traefik.yml"]
+    ports: ["8080:80", "8081:8080"]
+    volumes: ["./traefik/traefik.yml:/etc/traefik/traefik.yml:ro"]
+    depends_on: [consul]
+
+  consul:
+    image: hashicorp/consul:1.19
+    command: ["agent", "-dev", "-client=0.0.0.0", "-ui"]
+    ports: ["8500:8500"]
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    environment:
+      RABBITMQ_DEFAULT_USER: drivefix
+      RABBITMQ_DEFAULT_PASS: drivefix
+    ports: ["5672:5672", "15672:15672"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: drivefix
+      POSTGRES_PASSWORD: drivefix
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U drivefix"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ---------------------------------------------------------------- services
+  s1-identity:
+    build: { context: .., dockerfile: infra/docker/Dockerfile, args: { SERVICE: s1-identity } }
+    environment:
+      <<: *service-env
+      SERVICE_NAME: s1-identity
+      SERVICE_PORT: "4001"
+      TRAEFIK_PREFIX: /s1
+      DATABASE_URL: postgres://drivefix:drivefix@postgres:5432/identity_db
+    depends_on: *service-deps
+
+  s2-parts:
+    build: { context: .., dockerfile: infra/docker/Dockerfile, args: { SERVICE: s2-parts } }
+    environment:
+      <<: *service-env
+      SERVICE_NAME: s2-parts
+      SERVICE_PORT: "4002"
+      TRAEFIK_PREFIX: /s2
+      DATABASE_URL: postgres://drivefix:drivefix@postgres:5432/parts_db
+    depends_on: *service-deps
+
+  s3-mechanic:
+    build: { context: .., dockerfile: infra/docker/Dockerfile, args: { SERVICE: s3-mechanic } }
+    environment:
+      <<: *service-env
+      SERVICE_NAME: s3-mechanic
+      SERVICE_PORT: "4003"
+      TRAEFIK_PREFIX: /s3
+      DATABASE_URL: postgres://drivefix:drivefix@postgres:5432/mechanic_db
+    depends_on: *service-deps
+
+  s4-towing:
+    build: { context: .., dockerfile: infra/docker/Dockerfile, args: { SERVICE: s4-towing } }
+    environment:
+      <<: *service-env
+      SERVICE_NAME: s4-towing
+      SERVICE_PORT: "4004"
+      TRAEFIK_PREFIX: /s4
+      DATABASE_URL: postgres://drivefix:drivefix@postgres:5432/towing_db
+      SEED_ARGS: --reset
+    depends_on: *service-deps
+
+  s5-payment:
+    build: { context: .., dockerfile: infra/docker/Dockerfile, args: { SERVICE: s5-payment } }
+    environment:
+      <<: *service-env
+      SERVICE_NAME: s5-payment
+      SERVICE_PORT: "4005"
+      TRAEFIK_PREFIX: /s5
+      DATABASE_URL: postgres://drivefix:drivefix@postgres:5432/payment_db
+    depends_on: *service-deps
+
+  s6-notification:
+    build: { context: .., dockerfile: infra/docker/Dockerfile, args: { SERVICE: s6-notification } }
+    environment:
+      <<: *service-env
+      SERVICE_NAME: s6-notification
+      SERVICE_PORT: "4006"
+      TRAEFIK_PREFIX: /s6
+      DATABASE_URL: postgres://drivefix:drivefix@postgres:5432/notification_db
+    depends_on: *service-deps
+
+  # Separate process: reads queue s6.notifications and turns events into notifications.
+  # Same image and same database as s6-notification, so it never seeds or registers in Consul.
+  s6-worker:
+    build: { context: .., dockerfile: infra/docker/Dockerfile, args: { SERVICE: s6-notification } }
+    environment:
+      <<: *service-env
+      SERVICE_NAME: s6-notification
+      SERVICE_PORT: "4006"
+      ROLE: worker
+      SEED_ON_START: "false"
+      DATABASE_URL: postgres://drivefix:drivefix@postgres:5432/notification_db
+    depends_on:
+      <<: *service-deps
+      s6-notification: { condition: service_started }
+
+volumes:
+  pgdata:
