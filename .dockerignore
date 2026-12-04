@@ -1,0 +1,14 @@
+# Build context = repository root. Keep images small and never copy local secrets or databases into them.
+**/.venv
+**/venv
+**/__pycache__
+**/*.pyc
+**/.env
+**/*.sqlite3
+**/node_modules
+frontend
+docs
+tools
+_archive
+.git
+university_sources_microservices
