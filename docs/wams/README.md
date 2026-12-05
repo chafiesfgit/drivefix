@@ -10,6 +10,10 @@ Everything the WAMS project sheet asks for, in one place. Styled with the DriveF
 | 4 | Interactive multi-server proof | `04-multi-server-proof/index.html` |
 | - | Screenshots and saved output from the real runs | `evidence/` |
 
+## Who runs what on project day
+
+See [`START_HERE.md`](../../START_HERE.md) at the root of the repository: roles, the exact commands per machine, the rules and troubleshooting.
+
 ## Notes
 
 - The presentation is stored as source: `deck.json`, `deck.css`, `slides/*.html`, `assets/*.svg`. The finished deck lives in Claude's Slides editor, where it exports to PowerPoint or PDF.

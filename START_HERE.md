@@ -1,115 +1,208 @@
-# DriveFix: getting started (team guide)
+# DriveFix: team guide (read this first, it is all you need)
 
 Repository: https://github.com/chafiesfgit/drivefix
 
-It already contains the full frontend, the S1 Identity service, the API contract (v1.1) and a tool that checks
-your service. Your job: build **your service only**, in your own folder, following the contract.
-
-**Deadline: 28/11.** We put everything together on 29/11. The defence is on 30/11.
+DriveFix is finished: a web frontend and six microservices (S1 to S6) behind a gateway, a registry and a message broker.
+On **project day** (WAMS), every service runs on its **own PC**, and the six PCs work together as one system.
+This file tells you exactly what to do. If something is not written here, ask the leader once, in the group.
 
 ---
 
-## Step 1: Accept the invitation (today)
+## 1. Who does what
 
-You got a GitHub invitation by email. Or open https://github.com/chafiesfgit/drivefix/invitations and click **Accept**.
-It expires after 7 days.
+**Leader: Ahmed Chafie Sifi.** The leader decides, runs the platform machine, starts the demo and answers every question about the project.
+Everyone else follows this guide and does not change anything outside their own service.
 
-## Step 2: Install (once)
+| Machine | Runs | Port | Person |
+| --- | --- | --- | --- |
+| PC 1 (leader) | **Platform** (Consul, Traefik, RabbitMQ, PostgreSQL, Redis, Prometheus, Grafana) **and S1 Identity** | 4001 | Ahmed Chafie Sifi |
+| PC 2 | S2 Parts | 4002 | Mohamed Abdelhak (proposed) |
+| PC 3 | S3 Mechanic | 4003 | Abderzzak Lamari (proposed) |
+| PC 4 | S4 Towing | 4004 | Soumia Guerd (proposed) |
+| PC 5 | S5 Payment | 4005 | Aicha Loubar (proposed) |
+| PC 6 | S6 Notification and its worker | 4006 | Kenza Bentarzi (proposed) |
 
-| Tool | Version | Needed? |
-| --- | --- | --- |
-| [Git](https://git-scm.com/download/win) | latest | Yes |
-| [Node.js](https://nodejs.org) | 22 or newer | Yes (the checker and the frontend use it) |
-| [Python](https://www.python.org/downloads/release/python-3129/) | **3.12** (not 3.14) | Yes, to run S1 on your PC |
-| Your service's language (Node, Python, Java...) | | Yes |
+"Proposed" means the leader can change a name; the leader confirms the table in the group before the dry run (section 4).
+No PC runs everything: the platform and S1 share the leader's PC, every other service is alone on its PC.
 
-Then, once only, tell Git who you are:
+---
 
-```powershell
-git config --global user.name "Your Name"
-git config --global user.email "the email of your GitHub account"
-```
+## 2. Prepare your PC (once, about 30 minutes, at home)
 
-## Step 3: Get the project and run it (once)
+You need Windows 10 or 11 and an internet connection.
 
-```powershell
-git clone https://github.com/chafiesfgit/drivefix.git
-cd drivefix
-
-cd services\s1-identity
-powershell -ExecutionPolicy Bypass -File .\setup.ps1     # S1: packages, database, demo data
-cd ..\..
-
-cd frontend ; npm install ; cd ..
-cd tools\contract-check ; npm install ; cd ..\..
-
-powershell -ExecutionPolicy Bypass -File .\frontend\start-demo.ps1
-```
-
-Open http://localhost:5173 and log in with `0555000001` / `Password123`.
-OTP codes are printed in the S1 window.
-
-## Step 4: Read (in this order)
-
-| File | Must read? | Why |
-| --- | --- | --- |
-| `README.md` | **Yes** | How the whole project fits together |
-| `docs/INTEGRATION.md` | **Yes** | How your service connects to the frontend, the 10 common mistakes, your "definition of done" |
-| `contract/openapi/<your service>.yaml` | **Yes** | Every endpoint, field and error you must build. Paste it into https://editor.swagger.io to read it easily |
-| `contract/README.md` | **Yes** | Rules for every service: auth, errors, pagination, error codes |
-| `services/README.md` | **Yes** | Where and how to add your service |
-| `CONTRIBUTING.md` | **Yes** if you are new to Git | Branches, commits, pull requests, step by step |
-| `docs/specs/backend-spec-per-service.docx` | Your section only | Business rules of your service |
-| `frontend/`, `services/s1-identity/` code | No | Only as an example |
-| `docs/ai-prompts/` | No | History |
-
-## Step 5: Build your service
-
-1. Create a branch: `git switch -c feature/s2-setup` (use your service number).
-2. Create **your folder only**:
-
-   | Service | Folder | Port |
-   | --- | --- | --- |
-   | S2 Parts | `services/s2-parts/` | 4002 |
-   | S3 Mechanic | `services/s3-mechanic/` | 4003 |
-   | S4 Towing | `services/s4-towing/` | 4004 |
-   | S5 Payment | `services/s5-payment/` | 4005 |
-   | S6 Notification | `services/s6-notification/` | 4006 |
-
-3. Put in it: your code, a `README.md` (how to install, run and seed), a `.env.example`, a `.gitignore`, and a
-   seed command that loads `contract/seed/<your service>.json`.
-4. Save and share your work often:
+1. Install **Git**: https://git-scm.com/download/win
+2. Install **Docker Desktop**: https://www.docker.com/products/docker-desktop . Start it and wait until it says "Engine running". If Windows asks to enable WSL 2 or to restart, accept.
+3. Open **PowerShell** and check:
    ```powershell
-   git add services/s2-parts
-   git commit -m "feat(s2): list parts"
-   git push -u origin feature/s2-setup
+   git --version
+   docker --version
+   docker run --rm hello-world        # must print "Hello from Docker!"
    ```
+4. Get the project:
+   ```powershell
+   git clone https://github.com/chafiesfgit/drivefix.git
+   cd drivefix
+   git switch feature/microservices-architecture
+   ```
+   (The leader tells you if the branch name changed, for example to `main`.)
+5. Build your service image once, so the project day is fast. Replace `s2-parts` by your service name from the table in section 3.
+   First copy the settings file (section 5, step 2), then:
+   ```powershell
+   docker compose -f infra/multi-server/services.yml --env-file infra/multi-server/.env build s2-parts
+   ```
+   The first build downloads Python and the libraries: it can take 5 to 10 minutes.
 
-## Rules (mandatory)
+Done when: `docker run --rm hello-world` works and the build finishes without an error.
 
-- Work **only in your own folder**. Never edit someone else's folder, `frontend/` or `services/s1-identity/`.
-- **Never push to `main`.** Always use a branch, then open a pull request on GitHub.
-- Use **exactly** the `JWT_SECRET`, `SERVICE_KEY` and `CORS_ORIGIN` from `contract/.env.example`. A different secret means every request gets 401.
-- Follow the contract exactly: same URLs, camelCase JSON, UUID ids, money as whole numbers (DZD), the error format
-  `{ "error": { "code", "message", "field" } }`, lists as `{ items, page, pageSize, total }`.
-- **Never commit** `.env`, database files, `node_modules/` or `.venv/`.
-- **Do not change the contract** without asking Chafie first.
+---
 
-## Before you say "done" (checklist)
+## 3. Your service
 
-- [ ] My service starts with one command and listens on its port.
-- [ ] `GET /health` answers `{ "status": "ok" }`.
-- [ ] The seed loads with one command (same ids as `contract/seed/`).
-- [ ] The checker shows **0 FAIL**:
-  ```powershell
-  cd tools\contract-check
-  .\check.ps1 -Service s2            # read checks
-  .\check.ps1 -Service s2 -Write     # also runs your "Done when" scenario (re-seed afterwards)
-  ```
-- [ ] My service's "Done when" sentence from the spec works live.
-- [ ] My `README.md` explains how to install, run, seed and test.
-- [ ] I opened a pull request with the checker summary pasted in it.
+| Service | Docker name | Port | Folder |
+| --- | --- | --- | --- |
+| S1 Identity | `s1-identity` | 4001 | `services/s1-identity/` |
+| S2 Parts | `s2-parts` | 4002 | `services/s2-parts/` |
+| S3 Mechanic | `s3-mechanic` | 4003 | `services/s3-mechanic/` |
+| S4 Towing | `s4-towing` | 4004 | `services/s4-towing/` |
+| S5 Payment | `s5-payment` | 4005 | `services/s5-payment/` |
+| S6 Notification | `s6-notification` and `s6-worker` | 4006 | `services/s6-notification/` |
 
-## Questions?
+---
 
-Read `docs/INTEGRATION.md` first (most answers are there), then ask Chafie in the group.
+## 4. Dry run (one day before project day)
+
+All six people, same Wi-Fi network (a phone hotspot also works). Never use a university Wi-Fi that isolates devices:
+the PCs must be able to reach each other.
+
+1. **Everybody:** find your IPv4 address and send it to the leader in the group.
+   ```powershell
+   ipconfig        # look for "IPv4 Address" of the Wi-Fi adapter, for example 192.168.1.23
+   ```
+2. **Leader:** writes the final `.env` content (section 5, step 2) with every address and sends it to the group.
+3. **Everybody:** follow section 5. The leader starts the platform first, then the others start their service.
+4. **Leader:** runs the check (section 6). All six services must be listed and healthy.
+
+If the dry run works, project day is the same thing again. Do not change anything after a successful dry run.
+
+---
+
+## 5. Project day: what you run
+
+### Step 1: network and power
+- Same network as the others. Plug the charger in. Turn off sleep: Settings, System, Power, "Screen and sleep": Never.
+- Start Docker Desktop and wait for "Engine running".
+
+### Step 2: the settings file
+In the repository folder:
+```powershell
+Copy-Item infra\multi-server\.env.example infra\multi-server\.env
+notepad infra\multi-server\.env
+```
+The leader sends the exact content. **Everything is identical on every PC except one line: `HOST_IP`, which is your own IPv4 address.**
+Do not change `JWT_SECRET`, `SERVICE_KEY` or any other secret: a different secret means every request is refused (error 401).
+
+The content looks like this (the leader fills the real addresses; the leader's address is `PLATFORM_IP` and `S1_HOST`):
+```
+HOST_IP=<your own address>
+PLATFORM_IP=<leader address>
+S1_HOST=<leader address>
+S2_HOST=<PC 2 address>
+S3_HOST=<PC 3 address>
+S4_HOST=<PC 4 address>
+S5_HOST=<PC 5 address>
+S6_HOST=<PC 6 address>
+```
+
+### Step 3: open your port in the Windows firewall
+PowerShell **as administrator** (right click, "Run as administrator"). Use your own port from section 3:
+```powershell
+New-NetFirewallRule -DisplayName "DriveFix service" -Direction Inbound -Protocol TCP -LocalPort 4002 -Action Allow
+```
+The leader opens these ports instead: 4001, 8080, 8081, 8500, 5672, 15672, 5432, 6379, 9090, 3000.
+If Windows asks "allow Docker on private networks", answer Yes.
+
+### Step 4: start (the leader goes first)
+**Leader, platform and S1:**
+```powershell
+docker compose -f infra/multi-server/platform.yml --env-file infra/multi-server/.env up -d
+docker compose -f infra/multi-server/services.yml --env-file infra/multi-server/.env up -d --build s1-identity
+```
+Open http://localhost:8500 (Consul). Tell the group: "platform is up".
+
+**Everyone else, only after "platform is up"** (replace `s2-parts` by your Docker name from section 3):
+```powershell
+docker compose -f infra/multi-server/services.yml --env-file infra/multi-server/.env up -d --build s2-parts
+```
+S6 starts both containers: `... up -d --build s6-notification s6-worker`.
+
+### Step 5: check your service
+```powershell
+curl.exe http://localhost:4002/health         # your port; must print {"status":"ok"} or similar
+docker compose -f infra/multi-server/services.yml --env-file infra/multi-server/.env ps
+```
+Then open `http://<leader address>:8500`: your service must be listed in green. Tell the group "S2 ok".
+
+### Step 6: keep it running
+Leave the PC on, awake, Docker open, on the same network, until the leader says "finished". Do not run updates, `git pull`,
+or anything heavy (video, downloads) during the demo.
+
+---
+
+## 6. The leader's check and the demo
+
+Check from any PC with Python:
+```powershell
+python tools/proof/multi_server_proof.py --consul http://<leader address>:8500 --gateway http://<leader address>:8080 --out proof.md --json proof.json
+```
+It prints each service, the machine it runs on, its health, and the number of distinct machines. Keep `proof.md` and `proof.json`: they are the evidence
+(put them in `docs/wams/evidence/`). The proof page is `docs/wams/04-multi-server-proof/index.html`.
+
+Frontend (on the leader's PC): copy `infra/frontend-gateway.env.example` to `frontend/.env.local`, then `cd frontend`, `npm install`, `npm run dev`. Open http://localhost:5173.
+The nine demo steps are on slide 12 of the presentation. Everyone else stays ready to show their own service on request: its folder, its tests
+(`docs/wams/02-technical-report.md`, section 8), its line in Consul and its logs:
+```powershell
+docker compose -f infra/multi-server/services.yml --env-file infra/multi-server/.env logs --tail 50 s2-parts
+```
+
+---
+
+## 7. Rules (mandatory)
+
+1. Work **only** in your own service folder. Never edit another person's folder, `frontend/`, `contract/` or `infra/`.
+2. **Code freeze 48 hours before project day.** After that, no code change at all, only the steps above.
+3. Never push to `main`. A change goes on a branch, then a pull request that the leader merges ([`CONTRIBUTING.md`](CONTRIBUTING.md)).
+4. Never commit `.env`, database files, `node_modules/` or `.venv/`.
+5. Never change the shared secrets. Never set `OTP_FIXED_CODE`: one-time codes are always random (printed in the S1 logs).
+6. Never run `docker compose down -v` or `docker system prune`: they delete the data.
+7. Do not change the API contract without the leader ([`contract/README.md`](contract/README.md)).
+8. Something does not work? Do not experiment on the PCs of others. Send the leader the **exact error text** and the output of the logs command above.
+
+---
+
+## 8. If something goes wrong
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Service missing in Consul | Wrong `HOST_IP`, port closed, or different network | Check `HOST_IP` is your own address, redo the firewall step, same Wi-Fi |
+| Container stops at once | Platform not up yet, or `PLATFORM_IP` wrong | Wait for "platform is up"; check `.env`; `docker compose ... logs s2-parts` |
+| Error 401 on every request | Different `JWT_SECRET` or `SERVICE_KEY` | Copy the leader's `.env` again, change only `HOST_IP` |
+| "port is already allocated" | Something else uses your port | Close it, or `docker compose ... down` and start again |
+| Cannot reach another PC | Wi-Fi isolates devices, or the firewall blocks | Use a phone hotspot for everyone; redo the firewall step |
+| "docker daemon is not running" | Docker Desktop is closed | Start Docker Desktop, wait for "Engine running" |
+| First build very slow | Downloading images | Do it at home before project day (section 2, step 5) |
+
+To stop your service at the end (does not delete data): `docker compose -f infra/multi-server/services.yml --env-file infra/multi-server/.env stop s2-parts`.
+
+---
+
+## 9. Where to read more
+
+| File | Content |
+| --- | --- |
+| [`README.md`](README.md) | How the whole project fits together, run everything on one PC |
+| [`docs/wams/README.md`](docs/wams/README.md) | The WAMS deliverables: descriptor, report, presentation, proof page |
+| [`infra/multi-server/README.md`](infra/multi-server/README.md) | The multi-server files in detail |
+| [`docs/microservices/README.md`](docs/microservices/README.md) | The microservices course, explained from zero |
+| [`docs/INTEGRATION.md`](docs/INTEGRATION.md) and [`contract/README.md`](contract/README.md) | Only if you must change code: the rules every service follows |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Git and pull requests, step by step |
