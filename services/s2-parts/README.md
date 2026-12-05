@@ -68,3 +68,8 @@ config/    settings, URL routes, WSGI entry
 common/    shared helpers: JSON errors, JWT and service key checks, HTTP decorator, events, calls to other services
 parts/     models, serializers (JSON shape), orders.py (business rules), views (HTTP), tests, seed command, migrations
 ```
+
+## Cache and metrics (added)
+
+- **Catalogue cache.** `GET /api/v1/parts` and `GET /api/v1/parts/<id>` are public and read far more than written, so the JSON answer is kept for `CATALOGUE_CACHE_SECONDS` (60). With `REDIS_URL` set the cache is Redis (shared by every copy of S2); empty means in-process memory. Each key carries a version number that `parts/signals.py` raises on any save or delete of a part, offer or review, so older answers become unreachable at once. The response header `X-Cache` is `HIT`, `MISS` or `BYPASS` (Redis unreachable: answered from the database).
+- **Metrics.** `GET /metrics` (see `common/metrics.py`, identical in every service) is read by Prometheus. It is refused when the request carries `X-Forwarded-For`, i.e. when it came through the gateway.

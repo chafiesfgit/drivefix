@@ -4,6 +4,7 @@ import uuid
 from unittest import mock
 
 import jwt
+from django.core.cache import cache
 from django.test import Client, TestCase, override_settings
 
 from common.notify import UpstreamError
@@ -19,6 +20,7 @@ def token(role, sub, approved=True):
 @override_settings(JWT_SECRET=SECRET, SERVICE_KEY="k", RABBITMQ_URL="", S6_NOTIFY=False, S1_URL="http://127.0.0.1:9/api/v1", S5_URL="http://127.0.0.1:9/api/v1")
 class PartsApiTests(TestCase):
     def setUp(self):
+        cache.clear()
         self.c = Client()
         self.driver, self.other_driver, self.sup1, self.sup2, self.admin = (uuid.uuid4() for _ in range(5))
         self.pads = Part.objects.create(name="Front brake pads", brand="Bosch", category="Brakes", reference="0 986", compatible_vehicles=["Golf 7", "Polo 6R"])
@@ -300,3 +302,44 @@ class OrderNotificationTests(TestCase):
         self.assertEqual(event_type, "order.placed")
         self.assertEqual((data["driverId"], data["supplierIds"]), (str(self.driver), [str(self.sup1)]))
         http.assert_not_called()
+
+
+@override_settings(JWT_SECRET=SECRET, RABBITMQ_URL="", S6_NOTIFY=False)
+class CatalogueCacheTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.c = Client()
+        self.part = Part.objects.create(name="Oil filter", brand="Mann", category="Engine", compatible_vehicles=["Universal"])
+        self.offer = Offer.objects.create(part=self.part, supplier_id=uuid.uuid4(), price=1500, stock=4)
+
+    def test_second_search_is_a_hit_and_has_the_same_body(self):
+        first = self.c.get("/api/v1/parts?q=oil")
+        second = self.c.get("/api/v1/parts?q=oil")
+        self.assertEqual((first["X-Cache"], second["X-Cache"]), ("MISS", "HIT"))
+        self.assertEqual(first.json(), second.json())
+
+    def test_each_query_string_has_its_own_entry(self):
+        self.c.get("/api/v1/parts?q=oil")
+        self.assertEqual(self.c.get("/api/v1/parts?q=mann")["X-Cache"], "MISS")
+
+    def test_changing_an_offer_empties_the_cache(self):
+        self.assertEqual(self.c.get("/api/v1/parts")["X-Cache"], "MISS")
+        self.assertEqual(self.c.get("/api/v1/parts")["X-Cache"], "HIT")
+        self.offer.price = 900
+        self.offer.save()
+        fresh = self.c.get("/api/v1/parts")
+        self.assertEqual(fresh["X-Cache"], "MISS")
+        self.assertEqual(fresh.json()["items"][0]["minPrice"], 900)
+
+    def test_part_page_is_cached_and_errors_are_not(self):
+        url = f"/api/v1/parts/{self.part.id}"
+        self.assertEqual((self.c.get(url)["X-Cache"], self.c.get(url)["X-Cache"]), ("MISS", "HIT"))
+        missing = f"/api/v1/parts/{uuid.uuid4()}"
+        self.assertEqual(self.c.get(missing).status_code, 404)
+        self.assertEqual(self.c.get(missing).status_code, 404)
+
+    def test_a_broken_cache_never_breaks_the_catalogue(self):
+        with mock.patch("parts.cache.cache.get", side_effect=ConnectionError("redis down")):
+            response = self.c.get("/api/v1/parts")
+        self.assertEqual((response.status_code, response["X-Cache"]), (200, "BYPASS"))
+        self.assertEqual(len(response.json()["items"]), 1)

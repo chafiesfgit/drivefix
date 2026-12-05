@@ -5,6 +5,7 @@ from django.db.models import Count, Min
 from django.http import HttpResponse, JsonResponse
 
 from common import notify
+from .cache import cached_json
 from common.auth import get_claims, require_role, require_service_key, user_uuid
 from common.errors import ApiError
 from common.http import api, as_uuid, page_params, path_uuid, read_json
@@ -73,7 +74,11 @@ def vehicle_matches(part, wanted):
 
 @api("GET")
 def parts_search(request):
-    """?q= searches name, brand, reference and category. Filters: brand, category, vehicle."""
+    """?q= searches name, brand, reference and category. Filters: brand, category, vehicle. Cached (see cache.py)."""
+    return cached_json(request, lambda: search_parts(request))
+
+
+def search_parts(request):
     q = (request.GET.get("q") or "").strip().lower()
     vehicle = (request.GET.get("vehicle") or "").strip().lower()
     queryset = Part.objects.all()
@@ -110,6 +115,10 @@ def parts_search(request):
 
 @api("GET")
 def part_detail(request, pk):
+    return cached_json(request, lambda: part_page(request, pk))
+
+
+def part_page(request, pk):
     try:
         part = Part.objects.get(pk=path_uuid(pk, "Part"))
     except Part.DoesNotExist:
