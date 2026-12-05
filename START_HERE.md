@@ -85,6 +85,34 @@ If the dry run works, project day is the same thing again. Do not change anythin
 
 ---
 
+## 4b. Run the whole project on one PC (alone, no friends needed)
+
+Use this to see everything working on your own machine: platform, the six services, the S6 worker and the frontend. It needs only Docker Desktop and Node.js.
+
+1. Start the platform and all services (14 containers). First run takes several minutes:
+   ```powershell
+   cd drivefix
+   docker compose -f infra/docker-compose.yml up --build -d
+   docker compose -f infra/docker-compose.yml ps
+   ```
+   Done when every container is `running` (the services show `healthy` after about a minute). Check Consul: http://localhost:8500 lists six services.
+2. Point the frontend at the gateway and start it:
+   ```powershell
+   cd frontend
+   copy ..\infra\frontend-gateway.env.example .env.local
+   npm install
+   npm run dev
+   ```
+   Open http://localhost:5173.
+3. One-time codes (OTP) are random. Read them in the S1 logs:
+   ```powershell
+   docker compose -f infra/docker-compose.yml logs -f s1-identity
+   ```
+4. Other pages: Traefik http://localhost:8081, RabbitMQ http://localhost:15672 (`drivefix` / `drivefix`), Prometheus http://localhost:9090, Grafana http://localhost:3000.
+5. Stop (data is kept): `docker compose -f infra/docker-compose.yml down`. Never add `-v` unless you want to erase all data.
+
+---
+
 ## 5. Project day: what you run
 
 ### Step 1: network and power
