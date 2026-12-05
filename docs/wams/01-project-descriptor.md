@@ -62,7 +62,7 @@ Each line of the WAMS minimum list and how DriveFix meets it.
 | 2.4 Message queue for at least one flow | RabbitMQ topic exchange `drivefix.events`: 18 event types, consumed by S6 to create notifications, with dead-letter queue and idempotent handling. |
 | 2.5 Service registry | Consul: each service registers with a health check on `/health`. |
 | 2.6 Reverse proxy and load balancer | Traefik reads routes from Consul and sends `/s1` to `/s6` to the right service, balancing between instances. |
-| 2.7 Each microservice on a distinct server | One service per machine; the platform (Consul, Traefik, RabbitMQ, PostgreSQL) on a separate one. Compose files and a proof collector are provided. |
+| 2.7 Each microservice on a distinct server | One service per PC; the platform (Consul, Traefik, RabbitMQ, PostgreSQL, Redis, Prometheus, Grafana) runs on the leader's PC together with S1 (a seventh PC can host it alone). Compose files and a proof collector are provided. |
 
 Beyond the minimum list, the architecture figure of the project sheet also shows a distributed cache and monitoring. DriveFix includes both: a Redis cache for the public S2 catalogue, and Prometheus plus a Grafana dashboard fed by a `/metrics` route in every service. Database replication and ELK logging are not built.
 

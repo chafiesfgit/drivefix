@@ -114,7 +114,7 @@ This starts 14 containers: Traefik, Consul, RabbitMQ, PostgreSQL, Redis, Prometh
 
 | Machine | Runs | Compose file |
 | --- | --- | --- |
-| Platform machine | Consul, Traefik, RabbitMQ, PostgreSQL, Redis, Prometheus, Grafana | `platform.yml` |
+| Platform machine (the leader's PC, which also runs S1) | Consul, Traefik, RabbitMQ, PostgreSQL, Redis, Prometheus, Grafana | `platform.yml` |
 | One machine per service | That service (S6 also runs its worker) | `services.yml` |
 
 Each machine has a `.env` copied from `.env.example` with `HOST_IP` (its own address), `PLATFORM_IP` and the `S1_HOST` to `S6_HOST` addresses, plus the shared secrets. A service registers in Consul with `ADVERTISE_ADDRESS` set to its own address, so Traefik reaches it across the network. Load balancing is shown by starting a second copy of any service on another machine: Consul lists both and Traefik alternates between them.

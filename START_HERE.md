@@ -11,18 +11,17 @@ This file tells you exactly what to do. If something is not written here, ask th
 ## 1. Who does what
 
 **Leader: Ahmed Chafie Sifi.** The leader decides, runs the platform machine, starts the demo and answers every question about the project.
-Everyone else follows this guide and does not change anything outside their own service.
+Everyone else follows this guide and only runs their own service.
 
-| Machine | Runs | Port | Person |
-| --- | --- | --- | --- |
-| PC 1 (leader) | **Platform** (Consul, Traefik, RabbitMQ, PostgreSQL, Redis, Prometheus, Grafana) **and S1 Identity** | 4001 | Ahmed Chafie Sifi |
-| PC 2 | S2 Parts | 4002 | Mohamed Abdelhak (proposed) |
-| PC 3 | S3 Mechanic | 4003 | Abderzzak Lamari (proposed) |
-| PC 4 | S4 Towing | 4004 | Soumia Guerd (proposed) |
-| PC 5 | S5 Payment | 4005 | Aicha Loubar (proposed) |
-| PC 6 | S6 Notification and its worker | 4006 | Kenza Bentarzi (proposed) |
+| Machine | Runs                                                                                                           | Port | Person            |
+| ------- | -------------------------------------------------------------------------------------------------------------- | ---- | ----------------- |
+| PC 1    | **Platform** (Consul, Traefik, RabbitMQ, PostgreSQL, Redis, Prometheus, Grafana) ,Frontend **and S1 Identity** | 4001 | Ahmed Chafie Sifi |
+| PC 2    | S2 Parts                                                                                                       | 4002 | Soumia Guerd      |
+| PC 3    | S3 Mechanic                                                                                                    | 4003 | Abderzzak Lamari  |
+| PC 4    | S4 Towing                                                                                                      | 4004 | Mohamed Abdelhak  |
+| PC 5    | S5 Payment                                                                                                     | 4005 | Kenza Bentarzi    |
+| PC 6    | S6 Notification and its worker                                                                                 | 4006 | Aicha Loubar      |
 
-"Proposed" means the leader can change a name; the leader confirms the table in the group before the dry run (section 4).
 No PC runs everything: the platform and S1 share the leader's PC, every other service is alone on its PC.
 
 ---
@@ -43,9 +42,8 @@ You need Windows 10 or 11 and an internet connection.
    ```powershell
    git clone https://github.com/chafiesfgit/drivefix.git
    cd drivefix
-   git switch feature/microservices-architecture
    ```
-   (The leader tells you if the branch name changed, for example to `main`.)
+   If the leader later says "update", run `git pull` in this folder, then start your service again (section 5, step 4).
 5. Build your service image once, so the project day is fast. Replace `s2-parts` by your service name from the table in section 3.
    First copy the settings file (section 5, step 2), then:
    ```powershell
@@ -59,13 +57,13 @@ Done when: `docker run --rm hello-world` works and the build finishes without an
 
 ## 3. Your service
 
-| Service | Docker name | Port | Folder |
-| --- | --- | --- | --- |
-| S1 Identity | `s1-identity` | 4001 | `services/s1-identity/` |
-| S2 Parts | `s2-parts` | 4002 | `services/s2-parts/` |
-| S3 Mechanic | `s3-mechanic` | 4003 | `services/s3-mechanic/` |
-| S4 Towing | `s4-towing` | 4004 | `services/s4-towing/` |
-| S5 Payment | `s5-payment` | 4005 | `services/s5-payment/` |
+| Service         | Docker name                       | Port | Folder                      |
+| --------------- | --------------------------------- | ---- | --------------------------- |
+| S1 Identity     | `s1-identity`                     | 4001 | `services/s1-identity/`     |
+| S2 Parts        | `s2-parts`                        | 4002 | `services/s2-parts/`        |
+| S3 Mechanic     | `s3-mechanic`                     | 4003 | `services/s3-mechanic/`     |
+| S4 Towing       | `s4-towing`                       | 4004 | `services/s4-towing/`       |
+| S5 Payment      | `s5-payment`                      | 4005 | `services/s5-payment/`      |
 | S6 Notification | `s6-notification` and `s6-worker` | 4006 | `services/s6-notification/` |
 
 ---
@@ -169,14 +167,14 @@ docker compose -f infra/multi-server/services.yml --env-file infra/multi-server/
 
 ## 7. Rules (mandatory)
 
-1. Work **only** in your own service folder. Never edit another person's folder, `frontend/`, `contract/` or `infra/`.
-2. **Code freeze 48 hours before project day.** After that, no code change at all, only the steps above.
-3. Never push to `main`. A change goes on a branch, then a pull request that the leader merges ([`CONTRIBUTING.md`](CONTRIBUTING.md)).
-4. Never commit `.env`, database files, `node_modules/` or `.venv/`.
+1. You **run** the project, you do not change it. The only file you create is your own `.env` (section 5, step 2); do not edit, move or delete anything else.
+2. **Only the leader pushes to GitHub.** Nobody else pushes, creates branches or opens pull requests.
+3. Found a bug or something unclear? Do not fix it yourself. Send the leader the **exact error text** and the output of the logs command above. The leader changes the code, pushes, and tells you to `git pull`.
+4. The leader freezes the code 48 hours before project day. After that, only the steps of this guide.
 5. Never change the shared secrets. Never set `OTP_FIXED_CODE`: one-time codes are always random (printed in the S1 logs).
 6. Never run `docker compose down -v` or `docker system prune`: they delete the data.
-7. Do not change the API contract without the leader ([`contract/README.md`](contract/README.md)).
-8. Something does not work? Do not experiment on the PCs of others. Send the leader the **exact error text** and the output of the logs command above.
+7. Never share the `.env` file outside the group.
+8. Something does not work? Do not experiment on the PCs of others. Ask the leader.
 
 ---
 
@@ -204,5 +202,4 @@ To stop your service at the end (does not delete data): `docker compose -f infra
 | [`docs/wams/README.md`](docs/wams/README.md) | The WAMS deliverables: descriptor, report, presentation, proof page |
 | [`infra/multi-server/README.md`](infra/multi-server/README.md) | The multi-server files in detail |
 | [`docs/microservices/README.md`](docs/microservices/README.md) | The microservices course, explained from zero |
-| [`docs/INTEGRATION.md`](docs/INTEGRATION.md) and [`contract/README.md`](contract/README.md) | Only if you must change code: the rules every service follows |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Git and pull requests, step by step |
+| [`docs/INTEGRATION.md`](docs/INTEGRATION.md), [`contract/README.md`](contract/README.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md) | For the leader: the rules every service follows, and the Git workflow |

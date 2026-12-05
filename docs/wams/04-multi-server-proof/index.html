@@ -61,7 +61,7 @@ td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
 <p class="eyebrow">WAMS 2026 · multi-server deployment</p>
 <h1>DriveFix multi-server <span class="acc">proof</span></h1>
 <p class="muted" style="margin-top:8px">Ahmed Chafie Sifi, Mohamed Abdelhak, Abderzzak Lamari, Soumia Guerd, Aicha Loubar, Kenza Bentarzi</p>
-<p class="lead">Plan the seven machines, get the exact commands for each one, tick the steps on project day, then check the collector's output. This page makes no network calls; the evidence is what the collector prints.</p>
+<p class="lead">Plan the machines (seven, or six when the platform shares the leader's PC with S1), get the exact commands for each one, tick the steps on project day, then check the collector's output. This page makes no network calls; the evidence is what the collector prints.</p>
 <div class="status" id="status" role="status" aria-live="polite"></div>
 <div class="bar" aria-hidden="true"><i id="bar"></i></div>
 </header>
@@ -69,7 +69,7 @@ td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
 <section id="plan">
 <p class="eyebrow">Step 1</p>
 <h2>Plan the machines</h2>
-<p class="muted">Enter each machine's address (the one the others reach it on) and who runs it. The platform and each service need their own machine.</p>
+<p class="muted">Enter each machine's address (the one the others reach it on) and who runs it. Each service needs its own machine; the platform may run on the same PC as S1 (the leader's).</p>
 <div class="grid" id="planGrid"></div>
 <p class="note" id="planNote"></p>
 </section>
@@ -133,10 +133,10 @@ var M=[
 {id:'s6',name:'S6 Notify',what:'Notifications and event worker',key:'S6_HOST',cmd:SVC('s6-notification s6-worker')}
 ];
 var CHECKS=[
-['docker','Docker installed on all seven machines',''],
+['docker','Docker installed on every machine',''],
 ['clone','Repository cloned and .env created on each machine','Same values everywhere except HOST_IP'],
 ['ports','Firewall ports opened','4001 to 4006; on the platform machine also 8080, 8081, 8500, 5672, 15672, 5432'],
-['platform','Platform started on machine 1',''],
+['platform','Platform started (leader's PC)',''],
 ['services','Each service started on its own machine','S6 machine also runs the worker'],
 ['consul','Consul shows six services green','http://PLATFORM_IP:8500/ui'],
 ['collector','Collector run and output saved','proof.md and proof.json'],
@@ -174,12 +174,12 @@ if(el)el.classList.toggle('bad',invalid);
 if(invalid){bad++;msgs.push(m.name+': "'+v+'" is not an IPv4 address.')}
 if(v&&!invalid){(seen[v]=seen[v]||[]).push(m.name)}
 });
-Object.keys(seen).forEach(function(a){if(seen[a].length>1)msgs.push(a+' is used by '+seen[a].join(' and ')+'. Each machine needs its own address for the distinct-server rule.')});
+Object.keys(seen).forEach(function(a){var g=seen[a];if(g.length===2&&g.indexOf('Platform')>=0&&g.indexOf('S1 Identity')>=0)return;if(g.length>1)msgs.push(a+' is used by '+seen[a].join(' and ')+'. Each machine needs its own address for the distinct-server rule.')});
 var empty=M.filter(function(m){return !ipOf(m)}).length;
 var n=$('planNote');
 if(msgs.length){n.className='note bad';n.textContent=msgs.join(' ')}
 else if(empty){n.className='note warn';n.textContent=empty+' of 7 addresses still empty. Commands show REPLACE_ME until you fill them.'}
-else{n.className='note muted';n.textContent='All seven addresses are filled and distinct.'}
+else{n.className='note muted';n.textContent='All addresses are filled and distinct (the platform may share its PC with S1).'}
 }
 function sharedText(){
 var l=['PLATFORM_IP='+shown(M[0])];

@@ -38,3 +38,5 @@ desktop.ini
 
 # ---- Local only: old files kept for reference, not part of the project ----
 _archive/
+university_sources_microservices/
+tools/local/
