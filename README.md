@@ -12,8 +12,9 @@ mechanic, tow driver, dispatcher, admin) in Arabic (RTL), French and English.
 | --- | --- |
 | Web frontend (`frontend/`) | Done. Uses the real S1, and mocks S2 to S6 in the browser until each one is ready |
 | Backend services S1 to S6 (`services/`) | Done: 188 tests, each checked against the contract |
-| Platform (`infra/`) | Gateway (Traefik), registry (Consul), broker (RabbitMQ), one PostgreSQL database per service, Docker Compose |
+| Platform (`infra/`) | Gateway (Traefik), registry (Consul), broker (RabbitMQ), one PostgreSQL database per service, Redis cache, Prometheus and Grafana, Docker Compose |
 | API contract (`contract/`) | v1.2 (HTTP in `openapi/`, events in `EVENTS.md`), the single source of truth |
+| WAMS deliverables (`docs/wams/`) | Descriptor, technical report, presentation and multi-server proof page for the WAMS course project |
 | Course (`docs/microservices/`) | Microservices explained from zero, with DriveFix examples |
 
 ---
@@ -55,13 +56,14 @@ Details: [`infra/README.md`](infra/README.md), [`contract/EVENTS.md`](contract/E
 │   ├── s4-towing/         S4 Towing: tow requests, offers, tracking, dispatch
 │   ├── s5-payment/        S5 Payment: payments and refunds (sandbox)
 │   └── s6-notification/   S6 Notification: notifications, SMS log, templates, event consumer
-├── infra/                 Traefik gateway, Consul registry, RabbitMQ, PostgreSQL, Docker Compose
+├── infra/                 Traefik gateway, Consul registry, RabbitMQ, PostgreSQL, Redis, Prometheus, Grafana, Docker Compose
 ├── tools/
 │   ├── contract-check/    Tells you whether your service matches the contract (run it before a PR)
 │   ├── smoke/             End-to-end check of the running services (and of the gateway)
 │   └── ai-skills/         Optional: installs the Claude Code skills used to build the frontend
 ├── docs/
-│   ├── microservices/     Course: microservices from zero, applied to DriveFix (parts 0 to 14 + glossary)
+│   ├── wams/              WAMS project: descriptor, report, presentation, multi-server proof, evidence
+│   ├── microservices/     Course: microservices from zero, applied to DriveFix (parts 0 to 15 + glossary)
 │   ├── INTEGRATION.md     How to connect your service to the frontend (start here, teammates)
 │   ├── specs/             Business rules: backend spec per service (.docx)
 │   └── ai-prompts/        The AI prompts that built parts of this repo, and which part each built
@@ -105,6 +107,29 @@ Every OTP code is random: it is printed in the S1 window.
 | 0555000010 | Dispatcher |
 | 0555000011 | Supplier waiting for approval |
 
+## Run the whole platform with Docker
+
+```powershell
+docker compose -f infra/docker-compose.yml up --build
+```
+
+Starts 14 containers: the platform (Traefik, Consul, RabbitMQ, PostgreSQL, Redis), monitoring (Prometheus, Grafana), the six services and the S6 event worker.
+
+| Open | What |
+|---|---|
+| http://localhost:8080 | Gateway: `/s1` ... `/s6` |
+| http://localhost:8081 | Traefik dashboard |
+| http://localhost:8500 | Consul: registered services and their health |
+| http://localhost:15672 | RabbitMQ management (`drivefix` / `drivefix`) |
+| http://localhost:9090 | Prometheus: Status, Targets |
+| http://localhost:3000 | Grafana: the `DriveFix - services overview` dashboard |
+
+Several machines: [`infra/multi-server/README.md`](infra/multi-server/README.md).
+
+## Team
+
+Ahmed Chafie Sifi, Mohamed Abdelhak, Abderzzak Lamari, Soumia Guerd, Aicha Loubar, Kenza Bentarzi.
+
 ## Services
 
 | Service | Port | Folder | Owner | Contract file |
@@ -132,7 +157,8 @@ Building one of S2 to S6? Read [`services/README.md`](services/README.md), then 
 | [`services/README.md`](services/README.md) | The six services, how they cooperate, how to run them all |
 | [`services/s1-identity/README.md`](services/s1-identity/README.md) | S1 Identity: setup, endpoints, PostgreSQL |
 | [`contract/EVENTS.md`](contract/EVENTS.md) | Events: exchange, message format, list of event types |
-| [`infra/README.md`](infra/README.md) | Gateway, registry, broker, databases, Docker Compose |
+| [`infra/README.md`](infra/README.md) | Gateway, registry, broker, databases, cache, monitoring, Docker Compose |
+| [`docs/wams/README.md`](docs/wams/README.md) | WAMS deliverables: descriptor, report, presentation, multi-server proof |
 | [`docs/microservices/README.md`](docs/microservices/README.md) | The microservices course and glossary |
 | [`tools/smoke/README.md`](tools/smoke/README.md) | End-to-end check of the running system |
 | [`docs/specs/backend-spec-per-service.docx`](docs/specs/backend-spec-per-service.docx) | Business rules and the "Done when" of each service |

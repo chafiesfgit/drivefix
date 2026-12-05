@@ -1,0 +1,25 @@
+<section id="cachemon" class="light" data-transition="fade">
+<p class="eyebrow">Cache and monitoring</p>
+<h2>Two extras that make the system <i class="acc">visible</i></h2>
+<div class="grid2" style="margin-top:32px">
+<div class="card"><h3>Redis cache for the S2 catalogue</h3>
+<ul>
+<li>Part search and part pages are read far more than written.</li>
+<li>First answer: header X-Cache MISS, from PostgreSQL. Second: HIT, from Redis.</li>
+<li>Any change to a part, offer or review empties the cache.</li>
+<li>If Redis is down, S2 still answers (BYPASS).</li>
+</ul></div>
+<div class="card hl"><h3>Prometheus and Grafana</h3>
+<ul>
+<li>Every service answers /metrics: requests, errors, response time.</li>
+<li>Prometheus finds the services through Consul and reads them every 10 seconds.</li>
+<li>One Grafana dashboard: services up, requests, errors, latency, cache hits, queue size.</li>
+<li>The same setup works when the services run on several machines.</li>
+</ul></div>
+</div>
+<p class="muted" style="margin-top:32px">Built and unit tested; their first run as Docker containers is still to do.</p>
+<img class="flogo" src="../assets/logo-light.svg" alt="" width="48" height="34">
+<p class="foot"><b>Drive</b><i>Fix</i> · WAMS 2026 · UMBB</p>
+<p class="pg">09</p>
+<aside>Why these two. Redis: the catalogue is public and read constantly, so S2 keeps each answer for 60 seconds in a shared cache. The key carries a version number that rises whenever a part, offer or review changes, so a price is never stale. In the demo, call the part search twice and show the X-Cache header go from MISS to HIT. Prometheus and Grafana: each service exposes /metrics, Prometheus discovers them in Consul, and the Grafana dashboard shows which services are up, how many requests and errors there are, response time, cache hits and the queue size. Honest limit: these three containers passed unit tests and a native check, and have not yet run as containers on the team's machine.</aside>
+</section>

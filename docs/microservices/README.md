@@ -22,6 +22,7 @@ Only the backend is covered. The frontend is the client and does not change.
 | 12 | [Testing and observability](12-testing-and-observability.md) | How do we know it works? |
 | 13 | [Course versus DriveFix](13-comparison-table.md) | What is done, what is partial, what is missing? |
 | 14 | [What changed in the repository](14-change-plan.md) | Which commit did what? |
+| 15 | [Cache and monitoring](15-cache-and-monitoring.md) | How do we make it faster, and see how it behaves? |
 
 Read in order. Parts 0 to 4 are the foundation, 5 to 7 are the three tools the course asks for
 (Traefik, Consul, RabbitMQ), 8 to 12 are what makes it safe to run.

@@ -1,0 +1,17 @@
+<section id="security" class="light" data-transition="fade">
+<p class="eyebrow">Security</p>
+<h2>Every service checks the <i class="acc">caller</i> itself</h2>
+<table>
+<tr><th>Control</th><th>How it works</th></tr>
+<tr><td class="k">JWT login</td><td>S1 signs the token (HS256); each service verifies it locally.</td></tr>
+<tr><td class="k">Roles</td><td>Each endpoint states which roles may call it.</td></tr>
+<tr><td class="k">Approval</td><td>Suppliers, mechanics and tow drivers wait for an admin.</td></tr>
+<tr><td class="k">One-time codes</td><td>Always random, printed in the S1 console, never fixed.</td></tr>
+<tr><td class="k">Service key</td><td>Calls between services carry an X-Service-Key header.</td></tr>
+<tr><td class="k">Payments</td><td>The server sets the amount; one payment per order or tow.</td></tr>
+</table>
+<img class="flogo" src="../assets/logo-light.svg" alt="" width="48" height="34">
+<p class="foot"><b>Drive</b><i>Fix</i> · WAMS 2026 · UMBB</p>
+<p class="pg">08</p>
+<aside>Security is the second half of the async and security criterion. The token is verified locally, so other services do not call S1 on every request. Roles are checked per endpoint. The OTP is random on every sign-up; we never set a fixed test code. Services do not read each other's databases. Honest limit: no HTTPS and no rate limiting yet; both would be added at Traefik.</aside>
+</section>

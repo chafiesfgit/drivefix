@@ -1,0 +1,18 @@
+<section id="multiserver" class="light" data-transition="fade">
+<p class="eyebrow">Multi-server deployment</p>
+<h2>Seven machines: one platform, six <i class="acc">services</i></h2>
+<div class="card hl" style="margin-bottom:32px"><h3>Platform machine</h3><p>Consul, Traefik, RabbitMQ and PostgreSQL</p></div>
+<div class="grid6">
+<div class="card"><h3 style="font-size:30px">S1 Identity</h3><p class="muted">PC 1 · [name]</p></div>
+<div class="card"><h3 style="font-size:30px">S2 Parts</h3><p class="muted">PC 2 · [name]</p></div>
+<div class="card"><h3 style="font-size:30px">S3 Mechanic</h3><p class="muted">PC 3 · [name]</p></div>
+<div class="card"><h3 style="font-size:30px">S4 Towing</h3><p class="muted">PC 4 · [name]</p></div>
+<div class="card"><h3 style="font-size:30px">S5 Payment</h3><p class="muted">PC 5 · [name]</p></div>
+<div class="card"><h3 style="font-size:30px">S6 Notify</h3><p class="muted">PC 6 · [name]</p></div>
+</div>
+<p style="margin-top:40px">Proof: a collector asks Consul and the gateway which machine each service runs on, and counts the distinct machines.</p>
+<img class="flogo" src="../assets/logo-light.svg" alt="" width="48" height="34">
+<p class="foot"><b>Drive</b><i>Fix</i> · WAMS 2026 · UMBB</p>
+<p class="pg">11</p>
+<aside>This is the 20 percent multi-server criterion. Each friend runs one service on their own computer with the shared settings file; the platform runs on one more machine. The compose files in the multi-server folder split the stack. Each service registers in Consul with its own address, so Traefik reaches it across the network. To show load balancing, start a second copy of any service on another machine. Be honest: this has not yet been run on several computers; today is the first real run, and the collector's output is the evidence.</aside>
+</section>

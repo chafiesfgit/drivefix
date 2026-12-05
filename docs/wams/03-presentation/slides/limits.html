@@ -1,0 +1,26 @@
+<section id="limits" class="light" data-transition="fade">
+<p class="eyebrow">Limits</p>
+<h2>What is <i class="acc">not</i> done yet</h2>
+<div class="grid2">
+<div class="card"><h3>Known limits</h3>
+<ul>
+<li>Multi-machine run not done yet</li>
+<li>No circuit breaker</li>
+<li>A failed payment does not cancel the order</li>
+<li>No HTTPS, no rate limiting</li>
+<li>One RabbitMQ, Consul and PostgreSQL</li>
+<li>Redis, Prometheus, Grafana not yet run in Docker</li>
+</ul></div>
+<div class="card hl"><h3>Next steps</h3>
+<ol>
+<li>Run on the real machines and keep the proof output</li>
+<li>Cancel the order when payment fails</li>
+<li>Add TLS at Traefik</li>
+<li>Run Redis, Prometheus and Grafana, keep screenshots</li>
+</ol></div>
+</div>
+<img class="flogo" src="../assets/logo-light.svg" alt="" width="48" height="34">
+<p class="foot"><b>Drive</b><i>Fix</i> · WAMS 2026 · UMBB</p>
+<p class="pg">14</p>
+<aside>Say the limits before the teacher finds them. Redis cache, Prometheus and Grafana are built but have not had their first Docker run. Database replication and ELK appear in the project sheet only as optional examples, and we did not build them. The failed-payment rule is the most useful business fix; TLS is the most useful production fix.</aside>
+</section>

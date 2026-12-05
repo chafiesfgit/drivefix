@@ -1,0 +1,27 @@
+<section id="architecture" class="light" data-transition="fade">
+<p class="eyebrow">Design</p>
+<h2 style="margin-bottom:24px">One <i class="acc">gateway</i> in front, six services behind</h2>
+<div class="one" style="justify-content:center"><div class="box" style="width:520px"><h3>React frontend</h3><p>port 5173</p></div></div>
+<div class="one"><x-shape kind="arrow-down" style="width:24px;height:40px;background:#55627A"></x-shape></div>
+<div class="band"><h3>Traefik gateway</h3><p>Routes /s1 to /s6 by prefix and balances copies of a service</p></div>
+<div class="arrows"><x-shape kind="arrow-down" style="width:24px;height:40px;background:#55627A"></x-shape><x-shape kind="arrow-down" style="width:24px;height:40px;background:#55627A"></x-shape><x-shape kind="arrow-down" style="width:24px;height:40px;background:#55627A"></x-shape><x-shape kind="arrow-down" style="width:24px;height:40px;background:#55627A"></x-shape><x-shape kind="arrow-down" style="width:24px;height:40px;background:#55627A"></x-shape><x-shape kind="arrow-down" style="width:24px;height:40px;background:#55627A"></x-shape></div>
+<div class="sv">
+<div class="box"><h3>S1 Identity</h3><p>port 4001</p></div>
+<div class="box"><h3>S2 Parts</h3><p>port 4002</p></div>
+<div class="box"><h3>S3 Mechanic</h3><p>port 4003</p></div>
+<div class="box"><h3>S4 Towing</h3><p>port 4004</p></div>
+<div class="box"><h3>S5 Payment</h3><p>port 4005</p></div>
+<div class="box"><h3>S6 Notify</h3><p>port 4006</p></div>
+</div>
+<div class="arrows"><x-shape kind="arrow-down" style="width:24px;height:40px;background:#55627A"></x-shape><x-shape kind="arrow-down" style="width:24px;height:40px;background:#55627A"></x-shape><x-shape kind="arrow-down" style="width:24px;height:40px;background:#55627A"></x-shape><x-shape kind="arrow-down" style="width:24px;height:40px;background:#55627A"></x-shape><x-shape kind="arrow-down" style="width:24px;height:40px;background:#55627A"></x-shape><x-shape kind="arrow-down" style="width:24px;height:40px;background:#55627A"></x-shape></div>
+<div class="plat"><p>Platform: services register, publish events and store data here. Also Redis (S2 cache), Prometheus and Grafana (metrics).</p>
+<div class="grid3">
+<div class="box"><h3>Consul · registry</h3><p>Health check on /health</p></div>
+<div class="box"><h3>RabbitMQ · broker</h3><p>Exchange drivefix.events</p></div>
+<div class="box"><h3>PostgreSQL</h3><p>One database per service</p></div>
+</div></div>
+<img class="flogo" src="../assets/logo-light.svg" alt="" width="48" height="34">
+<p class="foot"><b>Drive</b><i>Fix</i> · WAMS 2026 · UMBB</p>
+<p class="pg">04</p>
+<aside>Walk the picture top to bottom. The browser only talks to Traefik. Traefik reads its routes from Consul, so a new service or a second copy needs no change. Each service has its own database; nobody reads another service's tables. This is the design criterion, 25 percent of the marks.</aside>
+</section>

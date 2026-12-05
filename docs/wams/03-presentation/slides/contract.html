@@ -1,0 +1,14 @@
+<section id="contract" class="hot" data-transition="fade">
+<p class="eyebrow">Implementation</p>
+<h2>The contract is the source of <i class="acc">truth</i></h2>
+<div class="grid3" style="margin-top:48px">
+<div><p class="num">6</p><p>OpenAPI files, one per service</p></div>
+<div><p class="num">18</p><p>event types with real payloads</p></div>
+<div><p class="num">6 of 6</p><p>services pass the contract checker</p></div>
+</div>
+<p class="lead" style="margin-top:72px;width:1500px">Changes are additive only, logged in the changelog, and the frontend types are regenerated after each one.</p>
+<img class="flogo" src="../assets/logo-dark.svg" alt="" width="48" height="34">
+<p class="foot"><b>Drive</b><i>Fix</i> · WAMS 2026 · UMBB</p>
+<p class="pg">06</p>
+<aside>This is what lets six people build six services separately and still have them fit. The OpenAPI files in the contract folder come first; code follows them. Nothing is renamed or removed, only added, and each change goes in the changelog. After a change we run npm run gen:api in the frontend so a mismatch fails at build time. The contract checker calls a running service and compares its answers with its OpenAPI file.</aside>
+</section>

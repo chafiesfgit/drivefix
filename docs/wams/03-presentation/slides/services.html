@@ -1,0 +1,16 @@
+<section id="services" class="light" data-transition="fade">
+<p class="eyebrow">Implementation</p>
+<h2>Six services, one business <i class="acc">capability</i> each</h2>
+<div class="grid3">
+<div class="card"><p class="tag">Port 4001</p><h3>S1 Identity</h3><p class="muted">Random OTP, JWT login, six roles, admin approval.</p></div>
+<div class="card"><p class="tag">Port 4002</p><h3>S2 Parts</h3><p class="muted">Catalogue, offers, orders, reviews; stock reserved on confirm.</p></div>
+<div class="card"><p class="tag">Port 4003</p><h3>S3 Mechanic</h3><p class="muted">Slots and bookings; a row lock stops double booking.</p></div>
+<div class="card"><p class="tag">Port 4004</p><h3>S4 Towing</h3><p class="muted">30 second offers; 3 misses become NO_DRIVER.</p></div>
+<div class="card"><p class="tag">Port 4005</p><h3>S5 Payment</h3><p class="muted">Sandbox or cash; one payment per order or tow.</p></div>
+<div class="card"><p class="tag">Port 4006</p><h3>S6 Notify</h3><p class="muted">Arabic, French, English notifications and a mock SMS log.</p></div>
+</div>
+<img class="flogo" src="../assets/logo-light.svg" alt="" width="48" height="34">
+<p class="foot"><b>Drive</b><i>Fix</i> · WAMS 2026 · UMBB</p>
+<p class="pg">05</p>
+<aside>One line per service. S1 issues the tokens everyone else verifies. S2 reserves stock only when the supplier confirms. S3 never lets two drivers take the same slot and requires two hours of notice to cancel. S4 sends an offer to the nearest driver for 30 seconds. S5 is idempotent, so a retry cannot charge twice. S6 turns events into notifications. All six are Django services built from one Dockerfile. Implementation is 30 percent of the marks.</aside>
+</section>

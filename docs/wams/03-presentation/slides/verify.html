@@ -1,0 +1,15 @@
+<section id="verify" class="light" data-transition="fade">
+<p class="eyebrow">Verification</p>
+<h2>What was checked, and what is still to <i class="acc">run</i></h2>
+<div class="grid4" style="margin-top:32px">
+<div><p class="num">188</p><p>service tests passing</p></div>
+<div><p class="num">6/6</p><p>services pass the contract checker</p></div>
+<div><p class="num">14</p><p>containers in the compose file (the first 11 ran on the team's machine)</p></div>
+<div class="card hl"><p class="num">7</p><p>machines: real run still to do</p></div>
+</div>
+<p class="muted" style="margin-top:56px;width:1500px">Also checked: an end-to-end smoke test, and a booking that produced a notification through RabbitMQ.</p>
+<img class="flogo" src="../assets/logo-light.svg" alt="" width="48" height="34">
+<p class="foot"><b>Drive</b><i>Fix</i> · WAMS 2026 · UMBB</p>
+<p class="pg">13</p>
+<aside>These numbers are real: 188 automated tests, the contract checker passing for all six services, and the RabbitMQ flow seen in the management page. Eleven containers were started with Docker on the team's machine; Redis, Prometheus and Grafana were added afterwards and still need their first Docker run. The last box is deliberately highlighted: the multi-machine run has not happened yet, and its saved output will be the evidence for the multi-server criterion.</aside>
+</section>

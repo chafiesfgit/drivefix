@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DriveFix - Multi-server Proof</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,600;0,800;1,800&family=Newsreader:ital,wght@1,500&family=Space+Grotesk:wght@600&display=swap">
+<style>
+:root{--bg:#FBF8F1;--card:#FFFEFB;--ink:#0E1B33;--muted:#55627A;--line:#DCD5C4;--accent:#F26A1B;--teal:#1F4E9E;--good:#1B7F4B;--bad:#B3261E;--warn:#8A5A00;--code:#0B2A5B;--codeink:#FBF8F1;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#071A3A;--card:#0B2A5B;--ink:#FBF8F1;--muted:#9FB0CE;--line:#1F4E9E;--teal:#FFB27F;--good:#5FD39A;--bad:#FF8A80;--warn:#F2B84B;--code:#050F24;--codeink:#FBF8F1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:40px;line-height:1.1;margin:4px 0 8px;font-weight:300;letter-spacing:-.035em}
+h2{font-size:24px;margin:0 0 4px;font-weight:600;letter-spacing:-.02em}
+.acc{font-family:Newsreader,Georgia,serif;font-style:italic;font-weight:500;color:var(--accent)}
+.mono-num{font-family:"Space Grotesk",sans-serif}
+p{margin:0}
+.eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--teal)}
+.muted{color:var(--muted)}
+section{margin-top:40px}
+.head p.lead{font-size:18px;color:var(--muted);max-width:720px}
+.status{margin-top:20px;padding:16px 18px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
+.status strong{display:block;font-size:18px}
+.status.good{border-color:var(--good)}.status.warn{border-color:var(--warn)}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.grid{display:grid;gap:12px;margin-top:14px}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px}
+.row .t b{display:block}.row .t span{font-size:14px;color:var(--muted)}
+label.f{display:block;font-size:13px;color:var(--muted)}
+input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+input[type=text]:focus,textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+input.bad{border-color:var(--bad)}
+.note{font-size:14px;margin-top:10px}.note.bad{color:var(--bad)}.note.warn{color:var(--warn)}
+pre{margin:8px 0 0;background:var(--code);color:var(--codeink);border-radius:10px;padding:12px 14px;overflow:auto;font:13.5px/1.5 ui-monospace,Consolas,"Courier New",monospace;white-space:pre-wrap;word-break:break-all}
+button{font:inherit;font-weight:600;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#0E1B33}
+.cmd .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cmd .top b{font-size:16px}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px 14px}
+.check input{width:22px;height:22px;margin-top:2px;accent-color:var(--teal)}
+.check small{display:block;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+th{text-align:left;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 10px;border-bottom:2px solid var(--ink)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:600;border:1px solid currentColor}
+.tag.ok{color:var(--good)}.tag.no{color:var(--bad)}.tag.mid{color:var(--warn)}
+.sample{display:inline-block;margin-top:12px;padding:4px 10px;border-radius:8px;background:var(--accent);color:#0E1B33;font-weight:600;font-size:14px}
+.verdict{margin-top:16px;padding:14px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:18px}
+.verdict.pass{border-color:var(--good)}.verdict.partial{border-color:var(--warn)}.verdict.fail{border-color:var(--bad)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+@media (max-width:700px){.row{grid-template-columns:1fr}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<main>
+<header class="head">
+<p class="eyebrow">WAMS 2026 · multi-server deployment</p>
+<h1>DriveFix multi-server <span class="acc">proof</span></h1>
+<p class="muted" style="margin-top:8px">Ahmed Chafie Sifi, Mohamed Abdelhak, Abderzzak Lamari, Soumia Guerd, Aicha Loubar, Kenza Bentarzi</p>
+<p class="lead">Plan the seven machines, get the exact commands for each one, tick the steps on project day, then check the collector's output. This page makes no network calls; the evidence is what the collector prints.</p>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+<div class="bar" aria-hidden="true"><i id="bar"></i></div>
+</header>
+
+<section id="plan">
+<p class="eyebrow">Step 1</p>
+<h2>Plan the machines</h2>
+<p class="muted">Enter each machine's address (the one the others reach it on) and who runs it. The platform and each service need their own machine.</p>
+<div class="grid" id="planGrid"></div>
+<p class="note" id="planNote"></p>
+</section>
+
+<section id="commands">
+<p class="eyebrow">Step 2</p>
+<h2>Commands for each machine</h2>
+<p class="muted">Run on every machine first: install Docker, clone the repository, copy <code>infra/multi-server/.env.example</code> to <code>infra/multi-server/.env</code> and paste the shared values below. Only the <code>HOST_IP</code> line differs per machine. Open ports 4001 to 4006, and on the platform machine 8080, 8081, 8500, 5672, 15672 and 5432.</p>
+<div class="card cmd" style="margin-top:14px">
+<div class="top"><b>Shared .env values (same on every machine)</b><button type="button" data-copy="shared">Copy</button></div>
+<pre id="sharedEnv"></pre>
+</div>
+<div class="grid" id="cmdGrid"></div>
+</section>
+
+<section id="checklist">
+<p class="eyebrow">Step 3</p>
+<h2>Project-day checklist</h2>
+<div class="grid" id="checkGrid"></div>
+<p class="note muted">Ticks are kept in this browser only.</p>
+</section>
+
+<section id="evidence">
+<p class="eyebrow">Step 4</p>
+<h2>Check the collector's output</h2>
+<p class="muted">From any machine run the collector with <code>--json proof.json</code>, then paste the content of <code>proof.json</code> here (in PowerShell: <code>Get-Content proof.json</code>).</p>
+<pre id="collectorCmd"></pre>
+<div class="btns"><button type="button" data-copy="collector">Copy command</button></div>
+<label class="f" for="proof" style="margin-top:14px">Content of proof.json</label>
+<textarea id="proof" rows="9" spellcheck="false" placeholder='{"rows": [...], "machines": [...]}'></textarea>
+<div class="btns">
+<button type="button" class="primary" id="analyze">Check it</button>
+<button type="button" id="loadSample">Load a sample to see the format</button>
+<button type="button" id="clearProof">Clear</button>
+</div>
+<div id="result" aria-live="polite"></div>
+</section>
+
+<section id="shots">
+<p class="eyebrow">Screenshots for the report</p>
+<h2>What to capture</h2>
+<div class="card" style="margin-top:14px"><ul style="margin:0;padding-left:20px">
+<li>Consul at <code>http://PLATFORM_IP:8500/ui</code>: the six services green, with their addresses.</li>
+<li>Traefik dashboard at <code>http://PLATFORM_IP:8081</code>: routers for /s1 to /s6.</li>
+<li>RabbitMQ at <code>http://PLATFORM_IP:15672</code>: queue <code>s6.notifications</code> and its dead-letter queue.</li>
+<li>The collector table from <code>proof.md</code>, with the distinct machine count.</li>
+</ul></div>
+</section>
+</main>
+
+<script>
+(function(){
+var SVC=function(n){return 'docker compose -f infra/multi-server/services.yml --env-file infra/multi-server/.env up -d --build '+n};
+var M=[
+{id:'platform',name:'Platform',what:'Consul, Traefik, RabbitMQ, PostgreSQL',key:'PLATFORM_IP',cmd:'docker compose -f infra/multi-server/platform.yml --env-file infra/multi-server/.env up -d'},
+{id:'s1',name:'S1 Identity',what:'Accounts, OTP, JWT',key:'S1_HOST',cmd:SVC('s1-identity')},
+{id:'s2',name:'S2 Parts',what:'Catalogue, orders, reviews',key:'S2_HOST',cmd:SVC('s2-parts')},
+{id:'s3',name:'S3 Mechanic',what:'Slots and bookings',key:'S3_HOST',cmd:SVC('s3-mechanic')},
+{id:'s4',name:'S4 Towing',what:'Tow requests and dispatch',key:'S4_HOST',cmd:SVC('s4-towing')},
+{id:'s5',name:'S5 Payment',what:'Sandbox and cash payments',key:'S5_HOST',cmd:SVC('s5-payment')},
+{id:'s6',name:'S6 Notify',what:'Notifications and event worker',key:'S6_HOST',cmd:SVC('s6-notification s6-worker')}
+];
+var CHECKS=[
+['docker','Docker installed on all seven machines',''],
+['clone','Repository cloned and .env created on each machine','Same values everywhere except HOST_IP'],
+['ports','Firewall ports opened','4001 to 4006; on the platform machine also 8080, 8081, 8500, 5672, 15672, 5432'],
+['platform','Platform started on machine 1',''],
+['services','Each service started on its own machine','S6 machine also runs the worker'],
+['consul','Consul shows six services green','http://PLATFORM_IP:8500/ui'],
+['collector','Collector run and output saved','proof.md and proof.json'],
+['balance','Load balancing shown','A second copy of one service started; Consul lists two instances'],
+['shots','Screenshots taken','Consul, Traefik, RabbitMQ, collector table'],
+['report','Proof added to the technical report','Section 8, tests and verification']
+];
+var KEY='drivefix-proof-v1';
+var S={ip:{},owner:{},done:{},proof:'',sample:false};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){S.ip=p.ip||{};S.owner=p.owner||{};S.done=p.done||{};S.proof=p.proof||'';S.sample=!!p.sample}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var IPRE=/^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
+function ipOf(m){return (S.ip[m.key]||'').trim()}
+function shown(m){return ipOf(m)||'REPLACE_ME'}
+var analysis=null;
+
+function renderPlan(){
+var h='';
+M.forEach(function(m,i){
+h+='<div class="card row"><div class="t"><b>'+(i+1)+'. '+esc(m.name)+'</b><span>'+esc(m.what)+'</span></div>'
++'<div><label class="f" for="o-'+m.id+'">Run by</label><input type="text" id="o-'+m.id+'" data-owner="'+m.id+'" value="'+esc(S.owner[m.id]||'')+'" placeholder="Name"></div>'
++'<div><label class="f" for="ip-'+m.id+'">'+esc(m.key)+'</label><input type="text" id="ip-'+m.id+'" data-ip="'+m.key+'" value="'+esc(S.ip[m.key]||'')+'" placeholder="192.168.1.1x" inputmode="decimal" autocomplete="off"></div></div>';
+});
+$('planGrid').innerHTML=h;
+validate();
+}
+function validate(){
+var seen={},msgs=[],bad=0;
+M.forEach(function(m){
+var v=ipOf(m),el=$('ip-'+m.id);
+var invalid=v!==''&&!IPRE.test(v);
+if(el)el.classList.toggle('bad',invalid);
+if(invalid){bad++;msgs.push(m.name+': "'+v+'" is not an IPv4 address.')}
+if(v&&!invalid){(seen[v]=seen[v]||[]).push(m.name)}
+});
+Object.keys(seen).forEach(function(a){if(seen[a].length>1)msgs.push(a+' is used by '+seen[a].join(' and ')+'. Each machine needs its own address for the distinct-server rule.')});
+var empty=M.filter(function(m){return !ipOf(m)}).length;
+var n=$('planNote');
+if(msgs.length){n.className='note bad';n.textContent=msgs.join(' ')}
+else if(empty){n.className='note warn';n.textContent=empty+' of 7 addresses still empty. Commands show REPLACE_ME until you fill them.'}
+else{n.className='note muted';n.textContent='All seven addresses are filled and distinct.'}
+}
+function sharedText(){
+var l=['PLATFORM_IP='+shown(M[0])];
+for(var i=1;i<=6;i++)l.push('S'+i+'_HOST='+shown(M[i]));
+l.push('JWT_SECRET=drivefix-demo-secret-change-me','SERVICE_KEY=drivefix-internal-key','DJANGO_SECRET_KEY=change-me-in-production','CORS_ORIGIN=http://localhost:5173');
+return l.join('\n');
+}
+function machineText(m){return 'HOST_IP='+shown(m)}
+function collectorText(){var p=shown(M[0]);return 'python tools/proof/multi_server_proof.py --consul http://'+p+':8500 --gateway http://'+p+':8080 --out proof.md --json proof.json'}
+function renderCommands(){
+$('sharedEnv').textContent=sharedText();
+$('collectorCmd').textContent=collectorText();
+var h='';
+M.forEach(function(m,i){
+h+='<div class="card cmd"><div class="top"><b>Machine '+(i+1)+' · '+esc(m.name)+(S.owner[m.id]?' · '+esc(S.owner[m.id]):'')+'</b><button type="button" data-copy="'+m.id+'">Copy both</button></div>'
++'<pre data-pre="'+m.id+'">'+esc(machineText(m)+'\n\n'+m.cmd)+'</pre></div>';
+});
+$('cmdGrid').innerHTML=h;
+}
+function updateCommandsOnly(){
+$('sharedEnv').textContent=sharedText();$('collectorCmd').textContent=collectorText();
+M.forEach(function(m){var pre=document.querySelector('[data-pre="'+m.id+'"]');if(pre)pre.textContent=machineText(m)+'\n\n'+m.cmd});
+var cards=document.querySelectorAll('#cmdGrid .cmd .top b');
+M.forEach(function(m,i){if(cards[i])cards[i].textContent='Machine '+(i+1)+' · '+m.name+(S.owner[m.id]?' · '+S.owner[m.id]:'')});
+}
+function renderChecks(){
+var h='';
+CHECKS.forEach(function(c){
+h+='<label class="card check"><input type="checkbox" data-check="'+c[0]+'"'+(S.done[c[0]]?' checked':'')+'><span>'+esc(c[1])+(c[2]?'<small>'+esc(c[2])+'</small>':'')+'</span></label>';
+});
+$('checkGrid').innerHTML=h;
+}
+function renderStatus(){
+var done=CHECKS.filter(function(c){return S.done[c[0]]}).length;
+$('bar').style.width=(done/CHECKS.length*100)+'%';
+var st=$('status'),a=analysis;
+var line='Steps ticked: '+done+' of '+CHECKS.length+'.';
+if(a&&!S.sample&&a.verdict==='pass'){st.className='status good';st.innerHTML='<strong>Evidence recorded: PASS</strong>'+esc(a.machines.length+' distinct machines, every service registered, healthy and routed. '+line)}
+else if(a&&!S.sample){st.className='status warn';st.innerHTML='<strong>Evidence pasted, not passing yet</strong>'+esc('Verdict: '+a.verdict.toUpperCase()+'. '+line)}
+else{st.className='status';st.innerHTML='<strong>No real run recorded yet</strong>'+esc('Complete the steps below on project day. '+line)}
+}
+function parseProof(text){
+var d;
+try{d=JSON.parse(text)}catch(e){return {error:'This is not valid JSON. Paste the content of proof.json written by the collector with --json.'}}
+if(!d||!Array.isArray(d.rows))return {error:'The JSON has no "rows" list, so it does not look like the collector output.'};
+var rows=d.rows.map(function(r){return {service:String(r.service||'?'),instances:Array.isArray(r.instances)?r.instances.map(String):[],healthy:Number(r.healthy)||0,gateway:r.gateway===undefined?null:r.gateway}});
+var byAddr={},all={};
+rows.forEach(function(r){r.addrs=r.instances.map(function(s){var k=s.lastIndexOf(':');return k>0?s.slice(0,k):s});
+r.addrs.forEach(function(a){all[a]=1;(byAddr[a]=byAddr[a]||[]);if(byAddr[a].indexOf(r.service)<0)byAddr[a].push(r.service)})});
+var machines=Object.keys(all).sort();
+var shared=Object.keys(byAddr).filter(function(a){return byAddr[a].length>1}).map(function(a){return a+' hosts '+byAddr[a].join(' and ')});
+var registered=rows.length>0&&rows.every(function(r){return r.instances.length>0});
+var routed=rows.length>0&&rows.every(function(r){return r.healthy>=1&&r.gateway===200});
+var verdict=(registered&&routed)?(shared.length?'partial':'pass'):'fail';
+var lb=rows.filter(function(r){return r.instances.length>=2}).map(function(r){return r.service+' ('+r.instances.length+' instances)'});
+return {rows:rows,machines:machines,shared:shared,registered:registered,routed:routed,verdict:verdict,lb:lb};
+}
+function summaryText(a){
+var l=['Multi-server proof','Verdict: '+a.verdict.toUpperCase(),'Distinct machines: '+a.machines.length+' ('+a.machines.join(', ')+')'];
+if(a.shared.length)l.push('Shared machines: '+a.shared.join('; '));
+l.push('Load balancing: '+(a.lb.length?a.lb.join(', '):'not shown'),'','| Service | Instances | Healthy | Gateway |','|---|---|---|---|');
+a.rows.forEach(function(r){l.push('| '+r.service+' | '+(r.instances.join(', ')||'NOT REGISTERED')+' | '+r.healthy+'/'+r.instances.length+' | '+r.gateway+' |')});
+return l.join('\n');
+}
+function renderResult(){
+var box=$('result');
+if(!analysis){box.innerHTML='';return}
+if(analysis.error){box.innerHTML='<p class="note bad">'+esc(analysis.error)+'</p>';return}
+var a=analysis,h='';
+if(S.sample)h+='<span class="sample">SAMPLE DATA: shows the format, not evidence of a real run</span>';
+var label={pass:'PASS: every service is registered, healthy and routed, each on its own machine.',partial:'PARTIAL: everything is registered and routed, but some machines host more than one service.',fail:'FAIL: a service is missing, unhealthy or not reachable through the gateway.'}[a.verdict];
+h+='<div class="verdict '+a.verdict+'"><b>'+esc(label)+'</b><br><span class="muted" style="font-size:15px">Distinct machines: '+a.machines.length+(a.machines.length?' ('+esc(a.machines.join(', '))+')':'')+'</span></div>';
+if(a.shared.length)h+='<p class="note warn">'+esc(a.shared.join('. '))+'.</p>';
+h+='<p class="note muted">Load balancing: '+esc(a.lb.length?a.lb.join(', '):'not shown yet (start a second copy of a service)')+'.</p>';
+h+='<table><thead><tr><th>Service</th><th>Instances (machine:port)</th><th>Healthy</th><th>Gateway</th></tr></thead><tbody>';
+a.rows.forEach(function(r){
+var ok=r.instances.length>0&&r.healthy>=1,gw=r.gateway===200;
+h+='<tr><td><b>'+esc(r.service)+'</b></td><td>'+(r.instances.length?esc(r.instances.join(', ')):'<span class="tag no">NOT REGISTERED</span>')+'</td><td><span class="tag '+(ok?'ok':'no')+'">'+r.healthy+'/'+r.instances.length+(ok?' healthy':' down')+'</span></td><td><span class="tag '+(gw?'ok':'no')+'">'+(r.gateway===null?'no answer':r.gateway)+(gw?' OK':'')+'</span></td></tr>';
+});
+h+='</tbody></table><div class="btns"><button type="button" data-copy="summary">Copy summary for the report</button></div>';
+box.innerHTML=h;
+}
+function analyze(){
+var t=$('proof').value.trim();
+S.proof=t;
+analysis=t?parseProof(t):null;
+if(analysis&&analysis.error)analysis=analysis;
+save();renderResult();renderStatus();
+}
+var SAMPLE=JSON.stringify({rows:[
+{service:'s1-identity',instances:['192.168.1.11:4001'],healthy:1,gateway:200},
+{service:'s2-parts',instances:['192.168.1.12:4002','192.168.1.17:4002'],healthy:2,gateway:200},
+{service:'s3-mechanic',instances:['192.168.1.13:4003'],healthy:1,gateway:200},
+{service:'s4-towing',instances:['192.168.1.14:4004'],healthy:1,gateway:200},
+{service:'s5-payment',instances:['192.168.1.15:4005'],healthy:1,gateway:200},
+{service:'s6-notification',instances:['192.168.1.16:4006'],healthy:1,gateway:200}],
+machines:['192.168.1.11','192.168.1.12','192.168.1.13','192.168.1.14','192.168.1.15','192.168.1.16','192.168.1.17']},null,2);
+
+function copyText(id){
+if(id==='shared')return sharedText();
+if(id==='collector')return collectorText();
+if(id==='summary')return analysis&&!analysis.error?summaryText(analysis):'';
+var m=M.filter(function(x){return x.id===id})[0];
+return m?machineText(m)+'\n'+m.cmd:'';
+}
+document.addEventListener('click',function(e){
+var b=e.target.closest('button');if(!b)return;
+if(b.dataset.copy){
+var txt=copyText(b.dataset.copy),old=b.textContent;
+var done=function(msg){b.textContent=msg;setTimeout(function(){b.textContent=old},1600)};
+try{navigator.clipboard.writeText(txt).then(function(){done('Copied')},function(){done('Select and copy by hand')})}catch(err){done('Select and copy by hand')}
+}
+else if(b.id==='analyze')analyze();
+else if(b.id==='loadSample'){$('proof').value=SAMPLE;S.sample=true;analyze()}
+else if(b.id==='clearProof'){$('proof').value='';S.sample=false;analysis=null;S.proof='';save();renderResult();renderStatus()}
+});
+document.addEventListener('input',function(e){
+var t=e.target;
+if(t.dataset&&t.dataset.ip!==undefined){S.ip[t.dataset.ip]=t.value;save();validate();updateCommandsOnly()}
+else if(t.dataset&&t.dataset.owner!==undefined){S.owner[t.dataset.owner]=t.value;save();updateCommandsOnly()}
+else if(t.id==='proof'){S.sample=false}
+});
+document.addEventListener('change',function(e){
+var t=e.target;
+if(t.dataset&&t.dataset.check){S.done[t.dataset.check]=t.checked;save();renderStatus()}
+});
+
+renderPlan();renderCommands();renderChecks();
+$('proof').value=S.proof;
+analysis=S.proof?parseProof(S.proof):null;
+renderResult();renderStatus();
+})();
+</script>
+</body>
+</html>

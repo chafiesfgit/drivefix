@@ -1,0 +1,24 @@
+<section id="async" class="light" data-transition="fade">
+<p class="eyebrow">Asynchronous flow</p>
+<h2>RabbitMQ carries events, S6 turns them into <i class="acc">notifications</i></h2>
+<div class="flow">
+<div class="box"><h3>Producers</h3><p>S1 to S5</p></div>
+<x-shape kind="arrow-right" style="width:40px;height:32px;background:#55627A"></x-shape>
+<div class="box"><h3>Exchange</h3><p>drivefix.events</p></div>
+<x-shape kind="arrow-right" style="width:40px;height:32px;background:#55627A"></x-shape>
+<div class="box"><h3>Queue</h3><p>s6.notifications</p></div>
+<x-shape kind="arrow-right" style="width:40px;height:32px;background:#55627A"></x-shape>
+<div class="box hl"><h3>S6 worker</h3><p>manual ack</p></div>
+<x-shape kind="arrow-right" style="width:40px;height:32px;background:#55627A"></x-shape>
+<div class="box"><h3>Notification</h3><p>plus mock SMS</p></div>
+</div>
+<div class="grid3" style="margin-top:48px">
+<div class="card"><h3>Dead-letter queue</h3><p class="muted">A message S6 cannot process goes to s6.notifications.dlq and stays visible.</p></div>
+<div class="card"><h3>Duplicate check</h3><p class="muted">Each eventId is stored; a redelivered event is acknowledged and skipped.</p></div>
+<div class="card"><h3>HTTP fallback</h3><p class="muted">With no broker, or if a publish fails, the service calls S6 over HTTP.</p></div>
+</div>
+<img class="flogo" src="../assets/logo-light.svg" alt="" width="48" height="34">
+<p class="foot"><b>Drive</b><i>Fix</i> · WAMS 2026 · UMBB</p>
+<p class="pg">07</p>
+<aside>Why asynchronous: a booking or a tow must not wait for a message to be sent. The service publishes an event and moves on; S6 consumes it from a durable queue and acknowledges by hand after the notification is stored. Eighteen event types exist, all described in the contract. S4 only publishes. In the demo we book a mechanic slot and then show the event in the RabbitMQ management page. This slide covers the asynchronous half of the 15 percent for async and security.</aside>
+</section>

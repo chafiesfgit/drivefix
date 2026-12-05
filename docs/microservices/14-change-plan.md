@@ -1,6 +1,6 @@
 # Part 14 - What changed in the repository
 
-Branch: `feature/microservices-architecture`, started from `main`. Twenty commits, each one a reviewable step.
+Branch: `feature/microservices-architecture`, started from `main`. Twenty-four commits, each one a reviewable step.
 
 | # | Commit | What it adds |
 |---|---|---|
@@ -24,6 +24,10 @@ Branch: `feature/microservices-architecture`, started from `main`. Twenty commit
 | 18 | `docs(microservices): add the course foundation, parts 0 to 6 and glossary` | this folder, first half |
 | 19 | `docs(microservices): add the broker, consistency, security, resilience and deployment parts` | this folder, second half |
 | 20 | `docs: add folder READMEs, smoke test and run-all script` | `tools/smoke`, `services/start-all.ps1`, READMEs, root README |
+| 21 | `feat: Prometheus /metrics on all six services` | `services/*/common/metrics.py` and its test |
+| 22 | `feat(s2): Redis catalogue cache` | `services/s2-parts/parts/cache.py`, `signals.py`, tests |
+| 23 | `feat(infra): Redis, Prometheus and Grafana` | `infra/prometheus/`, `infra/grafana/`, compose files |
+| 24 | `docs: reorganise the documentation and add the WAMS deliverables` | `docs/wams/`, course part 15, indexes |
 
 ## Behaviour that did not change
 

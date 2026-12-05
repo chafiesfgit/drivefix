@@ -1,0 +1,21 @@
+<section id="deploy" class="dark" data-transition="fade">
+<p class="eyebrow">Deployment</p>
+<h2>One image, one command, fourteen <i class="acc">containers</i></h2>
+<div class="grid2" style="margin-top:24px">
+<div>
+<div class="code">docker compose -f infra/docker-compose.yml up --build</div>
+<p class="muted" style="margin-top:24px">Then, in a second window, run npm run dev in the frontend folder.</p>
+</div>
+<ul>
+<li>One Dockerfile builds all six services.</li>
+<li>The entry script migrates, seeds once, registers in Consul, then starts.</li>
+<li>Only Traefik, Consul and RabbitMQ publish ports.</li>
+<li>S6 also runs a second container for the event worker.</li>
+<li>Redis caches the S2 catalogue; Prometheus and Grafana show the metrics.</li>
+</ul>
+</div>
+<img class="flogo" src="../assets/logo-dark.svg" alt="" width="48" height="34">
+<p class="foot"><b>Drive</b><i>Fix</i> · WAMS 2026 · UMBB</p>
+<p class="pg">10</p>
+<aside>This is the single-machine version we ran on the team's own computer: the first eleven containers came up, five services showed healthy in Consul, and S4 was fixed after the first run because its image lacked a PostgreSQL driver. The eleven are Traefik, Consul, RabbitMQ, PostgreSQL, S1 to S6, and the S6 worker. Redis, Prometheus and Grafana were added after that run, which makes fourteen in the file; their first Docker run is still to do. The multi-machine version comes next.</aside>
+</section>

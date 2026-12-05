@@ -1,0 +1,20 @@
+<section id="demo" class="dark" data-transition="fade">
+<img class="art sm" src="../assets/art-gauge.svg" alt="" width="440" height="440">
+<p class="eyebrow">Live demo</p>
+<h2>Nine steps, about seven <i class="acc">minutes</i></h2>
+<ol style="width:1250px">
+<li>Open Consul on port 8500: six services, each on its own machine.</li>
+<li>Run the proof collector and read the machine count.</li>
+<li>Sign in as the driver, 0555000002, password Password123.</li>
+<li>Book a mechanic slot (S3).</li>
+<li>Open RabbitMQ on port 15672: the event reaches s6.notifications.</li>
+<li>Show the notification, then the SMS log at /admin/sms-log in S6.</li>
+<li>Stop one service: Consul turns it red; start it again.</li>
+<li>Call the S2 part search twice: X-Cache goes from MISS to HIT.</li>
+<li>Open Grafana on port 3000: requests, errors, latency per service.</li>
+</ol>
+<img class="flogo" src="../assets/logo-dark.svg" alt="" width="48" height="34">
+<p class="foot"><b>Drive</b><i>Fix</i> · WAMS 2026 · UMBB</p>
+<p class="pg">12</p>
+<aside>Rehearse this once before the session. Step 1 and 2 are the multi-server proof. Steps 3 to 6 are one business flow that crosses S1, S3, the broker and S6. Step 7 shows the registry reacting to a failure. Steps 8 and 9 show the Redis cache (curl twice and read the X-Cache header) and the Grafana dashboard; click around the frontend first so the graphs have data. The sign-up one-time code is random and printed in the S1 console window, so keep that window visible if you sign up a new user. Have the proof page open as a backup in case the network is slow.</aside>
+</section>
