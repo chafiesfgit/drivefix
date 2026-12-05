@@ -136,7 +136,7 @@ var CHECKS=[
 ['docker','Docker installed on every machine',''],
 ['clone','Repository cloned and .env created on each machine','Same values everywhere except HOST_IP'],
 ['ports','Firewall ports opened','4001 to 4006; on the platform machine also 8080, 8081, 8500, 5672, 15672, 5432'],
-['platform','Platform started (leader's PC)',''],
+['platform','Platform started (leader PC)',''],
 ['services','Each service started on its own machine','S6 machine also runs the worker'],
 ['consul','Consul shows six services green','http://PLATFORM_IP:8500/ui'],
 ['collector','Collector run and output saved','proof.md and proof.json'],
@@ -145,8 +145,8 @@ var CHECKS=[
 ['report','Proof added to the technical report','Section 8, tests and verification']
 ];
 var KEY='drivefix-proof-v1';
-var S={ip:{},owner:{},done:{},proof:'',sample:false};
-try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){S.ip=p.ip||{};S.owner=p.owner||{};S.done=p.done||{};S.proof=p.proof||'';S.sample=!!p.sample}}}catch(e){}
+var S={ip:{},owner:{platform:'Ahmed Chafie Sifi',s1:'Ahmed Chafie Sifi',s2:'Soumia Guerd',s3:'Abderzzak Lamari',s4:'Mohamed Abdelhak',s5:'Kenza Bentarzi',s6:'Aicha Loubar'},done:{},proof:'',sample:false};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){S.ip=p.ip||{};for(var k in (p.owner||{}))S.owner[k]=p.owner[k];S.done=p.done||{};S.proof=p.proof||'';S.sample=!!p.sample}}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
