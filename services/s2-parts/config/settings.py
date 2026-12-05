@@ -26,6 +26,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "common.metrics.metrics_middleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.common.CommonMiddleware",
 ]
@@ -57,6 +58,15 @@ def build_database():
 
 
 DATABASES = {"default": build_database()}
+
+# --- Cache. REDIS_URL set = shared Redis (Docker); empty = in-process memory (local run, tests). -----
+REDIS_URL = os.getenv("REDIS_URL", "").strip()
+CATALOGUE_CACHE_SECONDS = int(os.getenv("CATALOGUE_CACHE_SECONDS", "60"))
+if REDIS_URL:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL,
+                          "KEY_PREFIX": "s2"}}
+else:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
 
 # --- Shared contract values ---------------------------------------------------
 JWT_SECRET = os.getenv("JWT_SECRET", "drivefix-demo-secret-change-me")
