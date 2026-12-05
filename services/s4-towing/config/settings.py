@@ -47,7 +47,7 @@ def database_from_url(url):
         return {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / name,
                 "OPTIONS": {"timeout": 20}}
     if p.scheme in ("postgres", "postgresql"):
-        # Optional only. The demo has no external DB, so psycopg2 is not installed.
+        # Used in Docker and multi-server setups; the local demo keeps SQLite and never needs it.
         return {
             "ENGINE": "django.db.backends.postgresql",
             "NAME": unquote(p.path.lstrip("/")),
