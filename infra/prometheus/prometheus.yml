@@ -1,0 +1,24 @@
+# Prometheus asks every service for its numbers (GET /metrics) every 10 seconds.
+# It does not know the services: it asks Consul, exactly like Traefik does, so a service started on another machine
+# (or a second copy of one) shows up here by itself.
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+scrape_configs:
+  - job_name: drivefix-services
+    metrics_path: /metrics
+    consul_sd_configs:
+      - server: consul:8500
+        services: [s1-identity, s2-parts, s3-mechanic, s4-towing, s5-payment, s6-notification]
+    relabel_configs:
+      - source_labels: [__meta_consul_service]
+        target_label: service
+
+  - job_name: traefik          # gateway: requests per route
+    static_configs:
+      - targets: ["traefik:8080"]
+
+  - job_name: rabbitmq         # broker: messages waiting, consumers
+    static_configs:
+      - targets: ["rabbitmq:15692"]

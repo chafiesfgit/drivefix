@@ -56,7 +56,7 @@ Source: the course project sheet "Pipeline Microservices Complet" (UMBB, ING4, W
 | Criterion | Weight | Main evidence |
 |---|---|---|
 | Design | 25% | Descriptor, `docs/microservices/` (architecture, boundaries, events), diagrams |
-| Implementation | 30% | `services/`, 171 tests, contract check on all six |
+| Implementation | 30% | `services/`, 188 tests, contract check on all six |
 | Multi-server deployment | 20% | `infra/multi-server/`, proof report and screenshots |
 | Asynchronous and security | 15% | `contract/EVENTS.md`, consumer with dead letters and idempotency, JWT, service key |
 | Presentation and documentation | 10% | READMEs, report, slides |
@@ -64,5 +64,6 @@ Source: the course project sheet "Pipeline Microservices Complet" (UMBB, ING4, W
 ## Figure 1 extras (not in the minimum list)
 
 API gateway, registry, service layer, queue and its management UI: **covered**. Authorization server: covered by S1.
-Load balancer: Traefik. Not covered and optional: distributed cache (Redis), database replication, Prometheus and Grafana,
+Load balancer: Traefik. Distributed cache: **covered** (Redis, S2 catalogue). Metrics: **covered** (Prometheus scrapes every
+service through Consul; Grafana dashboard `DriveFix - services overview`). Not covered and optional: database replication,
 Logstash, Elasticsearch and Kibana. They are drawn as an example architecture, the minimum list above does not ask for them.

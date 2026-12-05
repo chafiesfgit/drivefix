@@ -11,7 +11,7 @@ mechanic, tow driver, dispatcher, admin) in Arabic (RTL), French and English.
 | Part | Status |
 | --- | --- |
 | Web frontend (`frontend/`) | Done. Uses the real S1, and mocks S2 to S6 in the browser until each one is ready |
-| Backend services S1 to S6 (`services/`) | Done: 171 tests, each checked against the contract |
+| Backend services S1 to S6 (`services/`) | Done: 188 tests, each checked against the contract |
 | Platform (`infra/`) | Gateway (Traefik), registry (Consul), broker (RabbitMQ), one PostgreSQL database per service, Docker Compose |
 | API contract (`contract/`) | v1.2 (HTTP in `openapi/`, events in `EVENTS.md`), the single source of truth |
 | Course (`docs/microservices/`) | Microservices explained from zero, with DriveFix examples |

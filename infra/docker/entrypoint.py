@@ -20,6 +20,7 @@ import time
 import urllib.request
 
 MARKER = "/tmp/.drivefix-seeded"
+METRICS_DIR = "/tmp/prometheus-multiproc"
 
 
 def service_definition(name, port, address, prefix, interval="10s"):
@@ -78,6 +79,15 @@ def prepare_database():
         open(MARKER, "w").close()
 
 
+def prepare_metrics_dir(path=METRICS_DIR):
+    """gunicorn runs several workers; they share their metrics through files in this folder (see common/metrics.py).
+    The folder is emptied at every start so numbers from a previous run never leak in."""
+    os.makedirs(path, exist_ok=True)
+    for entry in os.listdir(path):
+        os.remove(os.path.join(path, entry))
+    os.environ["PROMETHEUS_MULTIPROC_DIR"] = path
+
+
 def main():
     name = os.environ["SERVICE_NAME"]
     port = int(os.getenv("SERVICE_PORT", "8000"))
@@ -96,6 +106,7 @@ def main():
         registered = consul_call(consul, "/v1/agent/service/register", definition)
         print(("registered in Consul as " + definition["ID"]) if registered else "Consul not reachable, continuing without it", flush=True)
 
+    prepare_metrics_dir()
     server = subprocess.Popen([
         sys.executable, "-m", "gunicorn", "config.wsgi:application",
         "--bind", f"0.0.0.0:{port}", "--workers", os.getenv("GUNICORN_WORKERS", "2"),

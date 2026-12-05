@@ -1,6 +1,8 @@
 """Run:  python -m unittest infra/docker/test_entrypoint.py   (standard library only)"""
 import importlib.util
+import os
 import pathlib
+import tempfile
 import unittest
 
 spec = importlib.util.spec_from_file_location("entrypoint", pathlib.Path(__file__).with_name("entrypoint.py"))
@@ -26,6 +28,20 @@ class ServiceDefinitionTests(unittest.TestCase):
         self.assertIn("traefik.http.routers.s2-parts.rule=PathPrefix(`/s2`)", tags)
         self.assertIn("traefik.http.middlewares.s2-parts-strip.stripprefix.prefixes=/s2", tags)
         self.assertIn("traefik.http.routers.s2-parts.middlewares=s2-parts-strip", tags)
+
+
+class MetricsDirTests(unittest.TestCase):
+    def test_folder_is_created_emptied_and_exported(self):
+        with tempfile.TemporaryDirectory() as root:
+            folder = os.path.join(root, "prom")
+            os.makedirs(folder)
+            open(os.path.join(folder, "counter_1.db"), "w").close()
+            try:
+                entrypoint.prepare_metrics_dir(folder)
+                self.assertEqual(os.listdir(folder), [])
+                self.assertEqual(os.environ["PROMETHEUS_MULTIPROC_DIR"], folder)
+            finally:
+                os.environ.pop("PROMETHEUS_MULTIPROC_DIR", None)
 
 
 if __name__ == "__main__":

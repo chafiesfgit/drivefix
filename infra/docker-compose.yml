@@ -2,6 +2,7 @@
 #   docker compose -f infra/docker-compose.yml up --build
 # Gateway (what the frontend calls):  http://localhost:8080/s1/api/v1 ... /s6/api/v1
 # Traefik dashboard: http://localhost:8081   Consul UI: http://localhost:8500   RabbitMQ UI: http://localhost:15672
+# Grafana (dashboards): http://localhost:3000 (admin / drivefix)   Prometheus: http://localhost:9090
 
 x-service-env: &service-env
   JWT_SECRET: ${JWT_SECRET:-drivefix-demo-secret-change-me}
@@ -45,11 +46,42 @@ services:
       RABBITMQ_DEFAULT_USER: drivefix
       RABBITMQ_DEFAULT_PASS: drivefix
     ports: ["5672:5672", "15672:15672"]
+    volumes: ["./rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro"]   # adds the metrics plugin (port 15692, internal)
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
       timeout: 5s
       retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=2d"]
+    ports: ["9090:9090"]
+    volumes: ["./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    depends_on: [consul]
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: drivefix
+      GF_AUTH_ANONYMOUS_ENABLED: "true"            # the demo dashboard opens without a login (read only)
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/drivefix.json
+    ports: ["3000:3000"]
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on: [prometheus]
 
   postgres:
     image: postgres:16
@@ -84,7 +116,10 @@ services:
       SERVICE_PORT: "4002"
       TRAEFIK_PREFIX: /s2
       DATABASE_URL: postgres://drivefix:drivefix@postgres:5432/parts_db
-    depends_on: *service-deps
+      REDIS_URL: redis://redis:6379/1
+    depends_on:
+      <<: *service-deps
+      redis: { condition: service_healthy }
 
   s3-mechanic:
     build: { context: .., dockerfile: infra/docker/Dockerfile, args: { SERVICE: s3-mechanic } }

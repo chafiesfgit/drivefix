@@ -29,6 +29,9 @@ databases and the recipe to run all six services together.
 | Message broker | RabbitMQ 3 | Carries events between services. Exchange `drivefix.events`. | `docker-compose.yml`, events in [`contract/EVENTS.md`](../contract/EVENTS.md) |
 | Databases | PostgreSQL 16 | One server, **one database per service**; no service reads another's database. | `postgres/init-databases.sql` |
 | Service image | Python 3.12 + gunicorn | One recipe for all six services. | `docker/Dockerfile`, `docker/entrypoint.py` |
+| Distributed cache | Redis 7 | S2 keeps the answers of the public part search and part page for 60 s. Any change to a part, offer or review empties them, so a price is never stale. If Redis is down S2 answers from PostgreSQL (`X-Cache: BYPASS`). | `docker-compose.yml`, `services/s2-parts/parts/cache.py` |
+| Metrics | Prometheus 2 | Every service answers `GET /metrics` (requests, errors, response time). Prometheus finds the services through Consul and reads them every 10 s. It also reads Traefik and RabbitMQ. | `prometheus/prometheus.yml`, `services/*/common/metrics.py` |
+| Dashboards | Grafana 11 | One ready dashboard, `DriveFix - services overview`: instances up, requests, errors, response time, cache hits, queue size. | `grafana/` |
 
 ## Run everything with Docker
 
@@ -42,6 +45,11 @@ docker compose -f infra/docker-compose.yml up --build
 | `http://localhost:8081` | Traefik dashboard: the routes Consul gave it |
 | `http://localhost:8500` | Consul: registered services and their health |
 | `http://localhost:15672` | RabbitMQ management (user `drivefix`, password `drivefix`) |
+| `http://localhost:3000` | Grafana, dashboard opens without login (admin password: `drivefix`) |
+| `http://localhost:9090` | Prometheus: Status > Targets shows every service it reads |
+
+**See the cache work:** `curl -i "http://localhost:8080/s2/api/v1/parts?q=brake"` twice. The first answer has `X-Cache: MISS`, the second `X-Cache: HIT`.
+`/metrics` is refused when the request comes through the gateway (it carries `X-Forwarded-For`); only Prometheus reads it, directly.
 
 Point the frontend at the gateway: copy `frontend-gateway.env.example` to `frontend/.env.local` and restart `npm run dev`.
 

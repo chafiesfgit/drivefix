@@ -20,7 +20,7 @@ for the proof: **no machine runs everything**, and the gateway still reaches eve
 
 1. **Every machine:** install Docker, clone the repository, copy `infra/multi-server/.env.example` to `infra/multi-server/.env`.
    Fill it in: the same values everywhere, except `HOST_IP` (that machine's own address). Open the ports in the firewall
-   (4001-4006, and on server 1: 8080, 8081, 8500, 5672, 15672, 5432).
+   (4001-4006, and on server 1: 8080, 8081, 8500, 5672, 15672, 5432, 6379, 9090, 3000).
 2. **Server 1, platform:**
    ```
    docker compose -f infra/multi-server/platform.yml --env-file infra/multi-server/.env up -d
@@ -41,6 +41,11 @@ for the proof: **no machine runs everything**, and the gateway still reaches eve
 
 Start a second copy of one service on another machine (same command, another `HOST_IP`). Consul then lists two instances
 and Traefik alternates between them. Stop one: the checker shows `1/2` healthy and the service keeps answering.
+
+## Redis, Prometheus and Grafana
+
+They run on the platform machine. S2 reads `REDIS_URL` (`PLATFORM_IP:6379`). Prometheus asks Consul where every service runs, so
+each machine only needs its service port open: Prometheus reads `HOST_IP:400N/metrics`. Grafana: `http://PLATFORM_IP:3000`.
 
 ## What you must have
 

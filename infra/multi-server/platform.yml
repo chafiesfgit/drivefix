@@ -1,6 +1,7 @@
 # SERVER 1 - the platform: gateway, registry, broker, databases. Start it first.
 #   docker compose -f infra/multi-server/platform.yml --env-file infra/multi-server/.env up -d
-# Open on the network: 8080 (gateway), 8081 (Traefik dashboard), 8500 (Consul), 5672/15672 (RabbitMQ), 5432 (PostgreSQL).
+# Open on the network: 8080 (gateway), 8081 (Traefik dashboard), 8500 (Consul), 5672/15672 (RabbitMQ), 5432 (PostgreSQL),
+# 6379 (Redis, used by S2), 9090 (Prometheus), 3000 (Grafana dashboards, admin / drivefix).
 services:
   consul:
     image: hashicorp/consul:1.19
@@ -22,6 +23,37 @@ services:
       RABBITMQ_DEFAULT_USER: drivefix
       RABBITMQ_DEFAULT_PASS: drivefix
     ports: ["5672:5672", "15672:15672"]
+    volumes: ["../rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro"]
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
+    ports: ["6379:6379"]
+    restart: unless-stopped
+
+  # Prometheus finds every service through Consul, wherever it runs, and reads its /metrics.
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=2d"]
+    ports: ["9090:9090"]
+    volumes: ["../prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    depends_on: [consul]
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: drivefix
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/drivefix.json
+    ports: ["3000:3000"]
+    volumes:
+      - ../grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on: [prometheus]
     restart: unless-stopped
 
   postgres:

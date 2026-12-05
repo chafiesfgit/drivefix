@@ -28,7 +28,7 @@ services:
 
   s2-parts:
     build: { context: ../.., dockerfile: infra/docker/Dockerfile, args: { SERVICE: s2-parts } }
-    environment: { <<: *env, SERVICE_NAME: s2-parts, SERVICE_PORT: "4002", TRAEFIK_PREFIX: /s2, DATABASE_URL: "postgres://drivefix:drivefix@${PLATFORM_IP}:5432/parts_db" }
+    environment: { <<: *env, SERVICE_NAME: s2-parts, SERVICE_PORT: "4002", TRAEFIK_PREFIX: /s2, DATABASE_URL: "postgres://drivefix:drivefix@${PLATFORM_IP}:5432/parts_db", REDIS_URL: "redis://${PLATFORM_IP}:6379/1" }
     ports: ["4002:4002"]
     restart: unless-stopped
 

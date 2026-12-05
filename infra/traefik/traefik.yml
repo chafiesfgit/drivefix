@@ -18,3 +18,7 @@ api:
 log:
   level: INFO
 accessLog: {}
+
+metrics:
+  prometheus:                # http://traefik:8080/metrics inside the Docker network, read by Prometheus
+    addServicesLabels: true

@@ -7,11 +7,12 @@ a container is a running copy. **Docker** builds and runs them. **Docker Compose
 
 ## The DriveFix stack
 
-`infra/docker-compose.yml` defines 11 containers:
+`infra/docker-compose.yml` defines 14 containers:
 
 | Group | Containers |
 |---|---|
-| Platform | `traefik`, `consul`, `rabbitmq`, `postgres` |
+| Platform | `traefik`, `consul`, `rabbitmq`, `postgres`, `redis` |
+| Monitoring | `prometheus`, `grafana` |
 | Services | `s1-identity` ... `s6-notification` |
 | Worker | `s6-worker` (same image as S6, runs the event consumer) |
 
