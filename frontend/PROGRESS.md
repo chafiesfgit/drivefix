@@ -1,13 +1,13 @@
 # DriveFix frontend — progress
 
-Last update: 25/11/2026 · Defence: 30/11/2026
+Last update: 25/11/2026
 
 ## Status
 
 All five phases are built, plus the team-ready work (tiers T1 to T3 below). Quality gate, all green:
 `npm run typecheck`, `npm run lint` (0 warnings), `npm run build`, `npm test` (14 unit tests), `npm run check:errors`
 (22 contract error codes translated in en/fr/ar), `npm run contract:selftest` (6/6 mocks match contract v1.1),
-S1 `manage.py test` (56 tests), and `tools/contract-check` against the real S1 (19 PASS, 0 FAIL).
+S1 `manage.py test` (63 tests), and `tools/contract-check` against the real S1 (19 PASS, 0 FAIL).
 
 | Phase | Scope | State |
 | --- | --- | --- |
@@ -76,5 +76,5 @@ and every flow above was re-run after the upgrade. The install scripts of esbuil
 ## Next (when teammates' services are ready)
 
 1. Flip `VITE_MOCK_S2` … `VITE_MOCK_S6` to `false` one at a time and re-run the demo path.
-2. Push the monorepo to GitHub; teammates clone it, read `docs/INTEGRATION.md`, and send back `contract-check-report.md` with 0 FAIL.
+2. Teammates clone the repository, read `docs/INTEGRATION.md`, and send back `contract-check-report.md` with 0 FAIL.
 3. Before the defence: "Reset demo data" on `/status`, run S1 `manage.py seed` for clean seed data, and keep the S1 window visible: every OTP is random and printed there.

@@ -5,12 +5,12 @@ and `.env`. Any language or framework is fine **as long as it follows the contra
 
 | Folder | Service | Port | Owner | Status |
 | --- | --- | --- | --- | --- |
-| `s1-identity/` | S1 Identity | 4001 | Chafie | Done (61 tests) |
-| `s2-parts/` | S2 Parts | 4002 | Person A | Done (22 tests) |
-| `s3-mechanic/` | S3 Mechanic | 4003 | Person B | Done (27 tests) |
-| `s4-towing/` | S4 Towing | 4004 | Person C | Done (16 tests) |
-| `s5-payment/` | S5 Payment | 4005 | Person D | Done (24 tests) |
-| `s6-notification/` | S6 Notification | 4006 | Person E | Done (21 tests) |
+| `s1-identity/` | S1 Identity | 4001 | Ahmed Chafie Sifi | Done (63 tests) |
+| `s2-parts/` | S2 Parts | 4002 | Soumia Guerd | Done (29 tests) |
+| `s3-mechanic/` | S3 Mechanic | 4003 | Abderzzak Lamari | Done (29 tests) |
+| `s4-towing/` | S4 Towing | 4004 | Mohamed Abdelhak | Done (18 tests) |
+| `s5-payment/` | S5 Payment | 4005 | Kenza Bentarzi | Done (26 tests) |
+| `s6-notification/` | S6 Notification | 4006 | Aicha Loubar | Done (23 tests) |
 
 ## How the services work together
 

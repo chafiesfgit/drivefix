@@ -224,11 +224,11 @@ npm install
 Only **additions**: nothing was renamed or removed, a v1.0 service still works. Details in `contract/CHANGELOG.md`.
 
 - **S1**: new `POST /auth/refresh` (fresh token with the current `approved` flag). S1 now sends the spec template types to S6 (`OTP_CODE`, `PASSWORD_RESET`, `ACCOUNT_APPROVED`, `ACCOUNT_REJECTED`) and calls `POST /sms` for codes.
-- **S2 (Person A)**: optional `payUrl` on `Order` (`POST /orders`, `GET /orders/{id}`), only for SANDBOX orders still PENDING. Copy it from the S5 `POST /payments` answer.
-- **S3 (Person B)**: `GET /mechanics/{id}/slots` accepts an optional `serviceId`. Slot length = that service's `durationMin`.
-- **S4 (Person C)**: optional `GET /dispatch/tow-drivers` (DISPATCHER, ADMIN) for the fleet map: `userId, fullName, plate, truckType, available, busy, lat, lng, positionAt`.
-- **S5 (Person D)**: optional `payUrl` on `Payment` (`GET /payments`, `GET /payments/{id}`), only while a SANDBOX payment is PENDING.
-- **S6 (Person E)**: make sure templates `OTP_CODE` and `PASSWORD_RESET` exist; `POST /sms` must save into the SMS log.
+- **S2 (Soumia Guerd)**: optional `payUrl` on `Order` (`POST /orders`, `GET /orders/{id}`), only for SANDBOX orders still PENDING. Copy it from the S5 `POST /payments` answer.
+- **S3 (Abderzzak Lamari)**: `GET /mechanics/{id}/slots` accepts an optional `serviceId`. Slot length = that service's `durationMin`.
+- **S4 (Mohamed Abdelhak)**: optional `GET /dispatch/tow-drivers` (DISPATCHER, ADMIN) for the fleet map: `userId, fullName, plate, truckType, available, busy, lat, lng, positionAt`.
+- **S5 (Kenza Bentarzi)**: optional `payUrl` on `Payment` (`GET /payments`, `GET /payments/{id}`), only while a SANDBOX payment is PENDING.
+- **S6 (Aicha Loubar)**: make sure templates `OTP_CODE` and `PASSWORD_RESET` exist; `POST /sms` must save into the SMS log.
 - **All**: 401 codes may be `UNAUTHORIZED` (preferred), `TOKEN_INVALID` or `TOKEN_EXPIRED`.
 
 ### Not in the contract, handled locally by the frontend

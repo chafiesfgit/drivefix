@@ -19,11 +19,11 @@ What changed since v1.0: see **`CHANGELOG.md`** (additive only).
 | Service         | Port | Owner    |
 | --------------- | ---- | -------- |
 | S1 Identity     | 4001 | Chafie   |
-| S2 Parts        | 4002 | Person A |
-| S3 Mechanic     | 4003 | Person B |
-| S4 Towing       | 4004 | Person C |
-| S5 Payment      | 4005 | Person D |
-| S6 Notification | 4006 | Person E |
+| S2 Parts        | 4002 | Soumia Guerd |
+| S3 Mechanic     | 4003 | Abderzzak Lamari |
+| S4 Towing       | 4004 | Mohamed Abdelhak |
+| S5 Payment      | 4005 | Kenza Bentarzi |
+| S6 Notification | 4006 | Aicha Loubar |
 
 ## Rules for everyone
 - Base path `/api/v1`, JSON only, camelCase, UUID ids, ISO 8601 UTC dates, money = integer DZD.

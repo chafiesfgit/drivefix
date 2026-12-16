@@ -4,12 +4,12 @@
 > commands to run your service on your own PC on project day, the rules and what to do when something fails.
 
 Spare-parts marketplace, mechanic booking and SOS towing for Algeria, in one web platform.
-Graduation project (defence on 30/11/2026). The web app supports six roles (driver, parts supplier,
+Graduation project. The web app supports six roles (driver, parts supplier,
 mechanic, tow driver, dispatcher, admin) in Arabic (RTL), French and English.
 
 | Part | Status |
 | --- | --- |
-| Web frontend (`frontend/`) | Done. Uses the real S1, and mocks S2 to S6 in the browser until each one is ready |
+| Web frontend (`frontend/`) | Done. Each service can be the real one or a browser mock, switched in `frontend/.env` |
 | Backend services S1 to S6 (`services/`) | Done: 188 tests, each checked against the contract |
 | Platform (`infra/`) | Gateway (Traefik), registry (Consul), broker (RabbitMQ), one PostgreSQL database per service, Redis cache, Prometheus and Grafana, Docker Compose |
 | API contract (`contract/`) | v1.2 (HTTP in `openapi/`, events in `EVENTS.md`), the single source of truth |
@@ -58,7 +58,8 @@ Details: [`infra/README.md`](infra/README.md), [`contract/EVENTS.md`](contract/E
 ├── infra/                 Traefik gateway, Consul registry, RabbitMQ, PostgreSQL, Redis, Prometheus, Grafana, Docker Compose
 ├── tools/
 │   ├── contract-check/    Tells you whether your service matches the contract (run it before a PR)
-│   └── smoke/             End-to-end check of the running services (and of the gateway)
+│   ├── smoke/             End-to-end check of the running services (and of the gateway)
+│   └── proof/             Collects the proof of which machine runs each service
 ├── docs/
 │   ├── wams/              WAMS project: descriptor, report, presentation, multi-server proof, evidence
 │   ├── microservices/     Course: microservices from zero, applied to DriveFix (parts 0 to 15 + glossary)
@@ -119,9 +120,23 @@ Starts 14 containers: the platform (Traefik, Consul, RabbitMQ, PostgreSQL, Redis
 | http://localhost:8500 | Consul: registered services and their health |
 | http://localhost:15672 | RabbitMQ management (`drivefix` / `drivefix`) |
 | http://localhost:9090 | Prometheus: Status, Targets |
-| http://localhost:3000 | Grafana: the `DriveFix - services overview` dashboard |
+| http://localhost:3000 | Grafana: the `DriveFix - services overview` dashboard (`admin` / `drivefix`) |
 
 Several machines: [`infra/multi-server/README.md`](infra/multi-server/README.md).
+
+## Put it online from one PC
+
+With Docker Desktop running and Node.js installed, one command starts everything and prints a free public https link
+(Cloudflare quick tunnel, no account needed):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\infra\go-public.ps1
+```
+
+The link works while the PC, Docker and the two windows it opens stay on, and it changes at every restart. Anyone with the
+link can sign in with the demo accounts above, so share it only with people you trust.
+
+Stop and keep the data: `docker compose -f infra/docker-compose.yml stop`. Never use `down -v`: it erases all data.
 
 ## Team
 
@@ -131,12 +146,12 @@ Ahmed Chafie Sifi, Mohamed Abdelhak, Abderzzak Lamari, Soumia Guerd, Aicha Louba
 
 | Service | Port | Folder | Owner | Contract file |
 | --- | --- | --- | --- | --- |
-| S1 Identity | 4001 | `services/s1-identity/` | Chafie | `contract/openapi/s1-identity.yaml` |
-| S2 Parts | 4002 | `services/s2-parts/` | Person A | `contract/openapi/s2-parts.yaml` |
-| S3 Mechanic | 4003 | `services/s3-mechanic/` | Person B | `contract/openapi/s3-mechanic.yaml` |
-| S4 Towing | 4004 | `services/s4-towing/` | Person C | `contract/openapi/s4-towing.yaml` |
-| S5 Payment | 4005 | `services/s5-payment/` | Person D | `contract/openapi/s5-payment.yaml` |
-| S6 Notification | 4006 | `services/s6-notification/` | Person E | `contract/openapi/s6-notification.yaml` |
+| S1 Identity | 4001 | `services/s1-identity/` | Ahmed Chafie Sifi | `contract/openapi/s1-identity.yaml` |
+| S2 Parts | 4002 | `services/s2-parts/` | Soumia Guerd | `contract/openapi/s2-parts.yaml` |
+| S3 Mechanic | 4003 | `services/s3-mechanic/` | Abderzzak Lamari | `contract/openapi/s3-mechanic.yaml` |
+| S4 Towing | 4004 | `services/s4-towing/` | Mohamed Abdelhak | `contract/openapi/s4-towing.yaml` |
+| S5 Payment | 4005 | `services/s5-payment/` | Kenza Bentarzi | `contract/openapi/s5-payment.yaml` |
+| S6 Notification | 4006 | `services/s6-notification/` | Aicha Loubar | `contract/openapi/s6-notification.yaml` |
 
 Building one of S2 to S6? Read [`services/README.md`](services/README.md), then [`docs/INTEGRATION.md`](docs/INTEGRATION.md).
 

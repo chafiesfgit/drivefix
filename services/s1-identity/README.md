@@ -85,7 +85,7 @@ s1-identity/
     views.py / urls.py   the 13 endpoints, thin layer over services.py
     notify.py            call to S6 (2 s timeout, failure ignored)
     management/commands/seed.py   loads seed/s1-identity.json
-    tests/               46 tests (flows + contract check)
+    tests/               63 tests (flows + contract check)
   seed/s1-identity.json  demo data from the API contract
   docs/s1-identity.yaml  the OpenAPI contract (tests compare every response with it)
 ```
@@ -164,7 +164,7 @@ Invoke-RestMethod -Uri http://localhost:4001/api/v1/admin/users -Headers @{Autho
 
 ## 6. Tests
 
-`.\test.ps1` - 46 tests: registration, OTP rules, lockout, reset, profile, admin approval, suspension, service key, seed,
+`.\test.ps1` - 63 tests: registration, OTP rules, lockout, reset, profile, admin approval, suspension, service key, seed,
 and a contract test that validates every response against `docs/s1-identity.yaml`. Tested on SQLite and PostgreSQL 16.
 
 ## 7. Troubleshooting

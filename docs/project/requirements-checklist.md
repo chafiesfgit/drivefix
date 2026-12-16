@@ -7,7 +7,7 @@ Source: the course project sheet "Pipeline Microservices Complet" (UMBB, ING4, W
 
 | Requirement | Status | Evidence / what is left |
 |---|---|---|
-| Project descriptor document: context, business needs, target users, functional and technical constraints, justification | To do | Write it with the team (source material: `docs/specs/`, `README.md`) |
+| Project descriptor document: context, business needs, target users, functional and technical constraints, justification | Done | `docs/wams/01-project-descriptor.md` |
 | A specific problem, different from other groups, validated by the teacher | To do | DriveFix: ask the teacher to confirm before the demo |
 | Group of 4 to 5 students | Team | - |
 
@@ -36,10 +36,10 @@ Source: the course project sheet "Pipeline Microservices Complet" (UMBB, ING4, W
 
 | Deliverable | Status | Note |
 |---|---|---|
-| Complete Git repository | Done locally, not pushed | Push at the end |
-| Technical report (PDF) | To do | Outline from `docs/microservices/` and this checklist |
-| Presentation and live demo | To do | Build together with the report |
-| Proof of multi-server deployment | Prepared | Steps and collector ready; needs a real run, plus an interactive proof page |
+| Complete Git repository | Done | https://github.com/chafiesfgit/drivefix |
+| Technical report (PDF) | Partial | Written: `docs/wams/02-technical-report.md`. Left: export it to PDF |
+| Presentation and live demo | Partial | Slides ready (PDF and PowerPoint): `docs/wams/03-presentation/`. Left: the live demo |
+| Proof of multi-server deployment | Prepared | Steps, collector and interactive proof page (`docs/wams/04-multi-server-proof/`) ready. Left: the real run on several machines |
 
 ## 5. Deployment guide in the sheet
 
