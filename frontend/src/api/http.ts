@@ -43,7 +43,8 @@ export interface RequestOptions {
 type Opts = Omit<RequestOptions, 'method' | 'body'>
 
 function buildUrl(svc: ServiceId, path: string, query?: Query): string {
-  const url = new URL(serviceUrl(svc) + path)
+  // Relative service URLs (/s1/api/v1, used by the public mode) resolve against this site.
+  const url = new URL(serviceUrl(svc) + path, globalThis.location?.origin ?? 'http://localhost')
   if (query) {
     for (const [k, v] of Object.entries(query)) {
       if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v))
