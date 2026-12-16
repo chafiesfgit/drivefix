@@ -58,7 +58,7 @@ PENDING -> CONFIRMED -> SHIPPED -> DELIVERED
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\setup.ps1   # once: venv, packages, .env, database, demo data
 powershell -ExecutionPolicy Bypass -File .\run.ps1     # start on port 4002
-.\.venv\Scripts\python.exe manage.py test              # 22 tests
+.\.venv\Scripts\python.exe manage.py test              # 29 tests
 ```
 
 ## Folders

@@ -66,7 +66,7 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1     # venv, packages, .env,
 ## Tests
 
 ```powershell
-.\.venv\Scripts\python.exe manage.py test      # 21 tests: API, templates, events, idempotency, dead letters
+.\.venv\Scripts\python.exe manage.py test      # 23 tests: API, templates, events, idempotency, dead letters
 ```
 
 ## Folder map

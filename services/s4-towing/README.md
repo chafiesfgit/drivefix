@@ -1,7 +1,7 @@
 # S4 Towing — service README and decision log
 
 Port **4004**, base path **`/api/v1`**, health **`GET /health`**.
-Owner: Person C. This folder is self-contained: Python/Django + SQLite, no other DriveFix service is needed to run it.
+Owner: Mohamed Abdelhak. This folder is self-contained: Python/Django + SQLite, no other DriveFix service is needed to run it.
 
 > This README is the running log of *what was done and why*. The old brief is kept unchanged as
 > [`TOWING_SERVICE.md`](TOWING_SERVICE.md) for historical context only; where it disagrees with the
@@ -11,7 +11,7 @@ Owner: Person C. This folder is self-contained: Python/Django + SQLite, no other
 
 | Source | Finding | Decision |
 | --- | --- | --- |
-| Root `README.md`, `CONTRIBUTING.md`, `CLAUDE.md` | Root README is the authority on conflicts; S4 is port 4004, folder `services/s4-towing/`, owner Person C. | Kept the root README **unchanged** — it already names this folder and port. No edits outside this service folder. |
+| Root `README.md`, `CONTRIBUTING.md` | Root README is the authority on conflicts; S4 is port 4004, folder `services/s4-towing/`, owner Mohamed Abdelhak. | Kept the root README **unchanged** — it already names this folder and port. No edits outside this service folder. |
 | `contract/openapi/s4-towing.yaml` (v1.1), `contract/seed/s4-towing.json`, `contract/.env.example`, `contract/README.md` | Source of truth for paths, schemas, roles, status codes, shared secrets and numbers. | Implemented exactly this contract; no contract file was changed (changes there must be additive and logged). |
 | `services/TOWING_SERVICE/` (untracked) | An earlier, untracked towing brief/folder used port 8004, `/api/towing/`, role `tow_provider`, statuses `pending/confirmed/...`, PostGIS, WebSockets, Celery and Twilio. | **Moved** the folder to `services/s4-towing/` (contract naming) and kept `TOWING_SERVICE.md` inside it as history. None of those conflicting choices were implemented. |
 | `docs/specs/backend-spec-per-service.docx` | Rules: `SEARCHING → ASSIGNED → EN_ROUTE → ARRIVED → COMPLETED`, plus `CANCELLED` / `NO_DRIVER`; nearest-driver sequential dispatch, 30 s offers, 3 failed offers → `NO_DRIVER`. | Implemented in `towing/services.py`. |
@@ -109,7 +109,7 @@ source .venv/bin/activate && python manage.py seed --reset   # restore demo data
 cd services\s4-towing
 powershell -ExecutionPolicy Bypass -File .\setup.ps1   # first time only
 .\run.ps1                                              # http://localhost:4004
-.\test.ps1                                             # 13 tests
+.\test.ps1                                             # 18 tests
 .\check.ps1                                            # needs S1 running for tokens
 .\check.ps1 -Write                                     # runs the "Done when" scenario, then re-seeds
 .\.venv\Scripts\python.exe manage.py seed --reset      # restore demo data manually
@@ -124,10 +124,10 @@ For the real frontend instead of mocks, set `VITE_MOCK_S4=false` in `frontend/.e
 ## 7. Verification (what was actually run)
 
 1. `manage.py makemigrations towing`, `manage.py migrate`, `manage.py seed --reset` — clean.
-2. `manage.py test` — **13 tests, OK** (health, roles/auth, guest SOS, tracking-code access, availability/approval, first-accept-wins, decline chain to `NO_DRIVER`, lazy expiry, status flow, live tracking, cancellation, dispatch/fleet/manual assign, service-key callback, error envelope).
+2. `manage.py test` — **18 tests, OK** (health, roles/auth, guest SOS, tracking-code access, availability/approval, first-accept-wins, decline chain to `NO_DRIVER`, lazy expiry, status flow, live tracking, cancellation, dispatch/fleet/manual assign, service-key callback, error envelope, tow events, metrics).
 3. Full contract checker (`tools/contract-check/lib/engine.mjs`) against the running service with `--write`: **25 PASS, 0 FAIL, 1 WARN**. The single WARN is the checker's standing reminder to re-seed after a write run; `manage.py seed --reset` was run again afterwards. All security sweeps (no/garbage/expired/wrong-secret token, wrong role, not approved, missing/wrong service key), reads, CORS preflight and the S4 "Done when" scenario passed.
    - The checker normally needs S1 to log in. To avoid starting or modifying a teammate's service, it was run from a **temporary copy in `/tmp/opencode`** with a tiny fake S1 that only mints HS256 tokens from the shared seed IDs/secret. Nothing in the repo outside this folder was written.
-4. Linux wrappers smoke-tested here: `./setup.sh` (13 tests OK), `./run.sh` + `GET /health` → 200 JSON.
+4. Linux wrappers smoke-tested here: `./setup.sh` (tests OK), `./run.sh` + `GET /health` → 200 JSON.
 5. Only `services/s4-towing/` was changed; the work is committed locally on branch `towing` (no push/PR).
 
 Problems found and fixed during verification, kept here for the next teammate:
