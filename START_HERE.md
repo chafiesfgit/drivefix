@@ -109,7 +109,7 @@ Use this to see everything working on your own machine: platform, the six servic
    docker compose -f infra/docker-compose.yml logs -f s1-identity
    ```
 4. Other pages: Traefik http://localhost:8081, RabbitMQ http://localhost:15672 (`drivefix` / `drivefix`), Prometheus http://localhost:9090, Grafana http://localhost:3000.
-5. Stop (data is kept): `docker compose -f infra/docker-compose.yml down`. Never add `-v` unless you want to erase all data.
+5. Stop (data is kept): `docker compose -f infra/docker-compose.yml stop`. Start again: `docker compose -f infra/docker-compose.yml start`. Warning: `down` then `up`, or a rebuild (`up --build`), resets most data to the demo data, and `down -v` erases everything.
 
 ---
 
@@ -213,7 +213,7 @@ docker compose -f infra/multi-server/services.yml --env-file infra/multi-server/
 | Service missing in Consul | Wrong `HOST_IP`, port closed, or different network | Check `HOST_IP` is your own address, redo the firewall step, same Wi-Fi |
 | Container stops at once | Platform not up yet, or `PLATFORM_IP` wrong | Wait for "platform is up"; check `.env`; `docker compose ... logs s2-parts` |
 | Error 401 on every request | Different `JWT_SECRET` or `SERVICE_KEY` | Copy the leader's `.env` again, change only `HOST_IP` |
-| "port is already allocated" | Something else uses your port | Close it, or `docker compose ... down` and start again |
+| "port is already allocated" | Something else uses your port | Close it, or `docker compose ... stop`, then `docker compose ... start` |
 | Cannot reach another PC | Wi-Fi isolates devices, or the firewall blocks | Use a phone hotspot for everyone; redo the firewall step |
 | "docker daemon is not running" | Docker Desktop is closed | Start Docker Desktop, wait for "Engine running" |
 | First build very slow | Downloading images | Do it at home before project day (section 2, step 5) |
@@ -224,10 +224,10 @@ To stop your service at the end (does not delete data): `docker compose -f infra
 
 ## 9. Where to read more
 
-| File | Content |
-| --- | --- |
-| [`README.md`](README.md) | How the whole project fits together, run everything on one PC |
-| [`docs/wams/README.md`](docs/wams/README.md) | The WAMS deliverables: descriptor, report, presentation, proof page |
-| [`infra/multi-server/README.md`](infra/multi-server/README.md) | The multi-server files in detail |
-| [`docs/microservices/README.md`](docs/microservices/README.md) | The microservices course, explained from zero |
+| File                                                                                                                              | Content                                                               |
+| --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| [`README.md`](README.md)                                                                                                          | How the whole project fits together, run everything on one PC         |
+| [`docs/wams/README.md`](docs/wams/README.md)                                                                                      | The WAMS deliverables: descriptor, report, presentation, proof page   |
+| [`infra/multi-server/README.md`](infra/multi-server/README.md)                                                                    | The multi-server files in detail                                      |
+| [`docs/microservices/README.md`](docs/microservices/README.md)                                                                    | The microservices course, explained from zero                         |
 | [`docs/INTEGRATION.md`](docs/INTEGRATION.md), [`contract/README.md`](contract/README.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md) | For the leader: the rules every service follows, and the Git workflow |
