@@ -8,4 +8,3 @@
 | [`INTEGRATION.md`](INTEGRATION.md) | How to connect a service to the frontend |
 | [`project/`](project/requirements-checklist.md) | Requirements checklist: what the WAMS project sheet asks for and where DriveFix meets it |
 | `specs/` | Business rules and the "Done when" of each service (Word document) |
-| `ai-prompts/` | Earlier working notes, kept as history |

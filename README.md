@@ -58,14 +58,12 @@ Details: [`infra/README.md`](infra/README.md), [`contract/EVENTS.md`](contract/E
 ├── infra/                 Traefik gateway, Consul registry, RabbitMQ, PostgreSQL, Redis, Prometheus, Grafana, Docker Compose
 ├── tools/
 │   ├── contract-check/    Tells you whether your service matches the contract (run it before a PR)
-│   ├── smoke/             End-to-end check of the running services (and of the gateway)
-│   └── ai-skills/         Optional: installs the Claude Code skills used to build the frontend
+│   └── smoke/             End-to-end check of the running services (and of the gateway)
 ├── docs/
 │   ├── wams/              WAMS project: descriptor, report, presentation, multi-server proof, evidence
 │   ├── microservices/     Course: microservices from zero, applied to DriveFix (parts 0 to 15 + glossary)
 │   ├── INTEGRATION.md     How to connect your service to the frontend (start here, teammates)
-│   ├── specs/             Business rules: backend spec per service (.docx)
-│   └── ai-prompts/        The AI prompts that built parts of this repo, and which part each built
+│   └── specs/             Business rules: backend spec per service (.docx)
 ├── START_HERE.md          Team guide: roles, install, project-day steps, rules (read first)
 ├── CONTRIBUTING.md        Git workflow for the team (branches, commits, pull requests)
 └── README.md              This file
